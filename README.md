@@ -14,9 +14,17 @@ Meet YOMPI, a trekking buddy for Nepal. It's a backpack-wearing rabbit who has r
 
 Instead of a wall of tabs and spreadsheets, you explore Nepal like a game: an interactive map of the real country, with its mountains, trails, villages and gateway towns like Kathmandu and Pokhara. Hop into a region like Annapurna, Everest, Langtang, Manaslu or Mustang, and see what a trek really involves: how hard it is, how many days it takes, which permits you need, where to sleep and what it will cost for your group. Real trails, thoughtful stays and a budget that adds up.
 
-**Where we are:** early days. The foundation, the design system and email sign-in are in place. The map, trek data, budget calculator and live trail conditions are next. Nothing here is live trail advice yet.
+**Where we are:** a working preview. The map, trek pages, itineraries, budget calculator, accounts and admin panel are built. Much of the content is still thin, and some stays and all trail condition reports are clearly labelled sample data. Nothing here is live trail advice.
 
 YOMPI is a full-stack monorepo: Next.js, NestJS, PostgreSQL with PostGIS, and PixiJS for the map.
+
+## What you can do
+
+- **Explore the map:** terrain, trails, lakes, passes and towns, with the 8,000 m peaks highlighted and a fact box for each. Layer chips filter by feature type.
+- **Pick a trek:** filter by region, price and altitude, preview each one and compare up to three side by side.
+- **Plan it:** a day-by-day itinerary starting from Kathmandu or Pokhara, where you sleep each night, permits, difficulty and a group budget calculator.
+- **Check before you go:** stays and trail condition reports.
+- **Keep it:** sign in with an email link and save treks to My adventures.
 
 ## Repository structure
 
@@ -71,6 +79,8 @@ Key values:
 - `WEB_PORT` — Next.js port (`3000`, Next's default)
 - `NEXT_PUBLIC_API_URL` — where the frontend reaches the API (`http://localhost:3001`)
 - `POSTGRES_*` — documents the credentials used by the database container
+- `ADMIN_EMAILS` — comma separated emails allowed into the admin panel
+- `UPLOAD_DIR` — optional folder for uploaded trek photos (default `uploads/` at the repo root)
 
 Where each `.env` is read:
 
@@ -127,7 +137,7 @@ This reads open elevation tiles for each trail, joins the OpenStreetMap ways int
 
 ## Admin panel
 
-Add and edit treks, permits and costs at **/admin** (a dashboard with a to-do list, plus simple forms). Only the emails listed in `ADMIN_EMAILS` in `.env` can use it. Sign in with the normal email link (in development, open the link from Mailpit at http://localhost:8025), then use "Open the admin panel" on your adventures page. Every record needs a source link and the date you checked it, and the server enforces that.
+Add and edit treks, permits, costs, itinerary days, stays and trail conditions at **/admin**, and upload a photo with its credit from a trek's edit page. Only the emails listed in `ADMIN_EMAILS` in `.env` can use it. Sign in with the normal email link (in development, open the link from Mailpit at http://localhost:8025), then use "Open the admin panel" on your adventures page. Every figure needs a source link and the date you checked it, and the server enforces that.
 
 Production note: `ADMIN_EMAILS` and a real SMTP server must be configured on the server, otherwise nobody can sign in as admin (it fails closed).
 
@@ -144,6 +154,20 @@ pnpm db:import-trek-data --prune     # also delete rows that are not in the file
 Nothing is imported if any row is invalid. The trail card shows each figure with its source and check date, plus a difficulty estimate computed from altitude, duration and high passes, with its working shown.
 
 The map's terrain is not stored in the database. The browser downloads open elevation tiles (SRTM and GMTED2010 data, via the public AWS Terrain Tiles bucket) and shades them into relief with snow caps above the snow line. This means the map needs an internet connection to show terrain, and the visitor's browser contacts that bucket directly.
+
+## Itineraries, stays and conditions
+
+```powershell
+pnpm db:import-itinerary                           # packages/database/data/itinerary.json
+pnpm db:import-stays-conditions                    # data/stays.json and data/conditions.json
+pnpm db:import-stays-conditions --remove-samples   # delete every sample row before launch
+```
+
+Run the imports after the treks are imported. Each accepts `--dry-run`. Importing overwrites matching rows, including edits made to them in the admin panel. Rows marked as sample data are invented examples and are labelled as such on the site.
+
+## Uploaded photos
+
+Uploads are stored on local disk, outside git, so back that folder up with the database. Hosts without a persistent disk need object storage instead: replace `apps/api/src/modules/trek-photos/photo-storage.ts`. The bundled trek photos in `apps/web/public/treks` come from Wikimedia Commons, and their credits are in `apps/web/src/features/treks/data/trek-images.ts`.
 
 ## Prisma commands
 
@@ -207,6 +231,6 @@ pnpm --filter api test:e2e     # API e2e tests (Vitest + supertest)
 - Geometry columns use `Unsupported("geometry(...)")`, so Prisma can't read or write them directly. Spatial queries will go through raw SQL (`$queryRaw`).
 - The schema is defined in `packages/database/prisma/schema.prisma`.
 
-## Notes
+## Data and credit
 
-This repository is in the early foundation stage. The goal of this milestone is to ensure the monorepo, environment, database configuration, and app startup behavior are valid before product feature work begins.
+Map data comes from OpenStreetMap contributors (ODbL) and geoBoundaries (CC BY 4.0), with open elevation tiles for terrain. Trek, permit and itinerary figures come from agency guides and official issuers, each linked and dated on the site. Always confirm permits, prices and conditions locally before you travel.
