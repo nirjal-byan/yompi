@@ -29,8 +29,8 @@ export function ResourceList({ resource }: { resource: AdminResource }) {
   }, [resource, reload]);
 
   async function remove(row: Row) {
-    if (!window.confirm(`Delete "${String(row[config.nameField])}"? This cannot be undone.`))
-      return;
+    const question = [`Delete "${String(row[config.nameField])}"?`, config.deleteWarning];
+    if (!window.confirm([...question, "This cannot be undone."].filter(Boolean).join(" "))) return;
     try {
       await adminApi.remove(resource, row.slug);
       setReload((n) => n + 1);

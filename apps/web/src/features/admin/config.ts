@@ -26,6 +26,7 @@ export interface ResourceConfig {
   intro: string;
 
   nameField: string;
+  deleteWarning?: string;
   fields: FieldDef[];
   columns: ColumnDef[];
 }
@@ -105,6 +106,8 @@ export const SOURCE_FIELDS: FieldDef[] = [
 export const CONFIGS: Record<AdminResource, ResourceConfig> = {
   treks: {
     key: "treks",
+    deleteWarning:
+      "This also deletes its itinerary days, stays, trek-specific costs, condition reports, photo and everyone's saved copy of it.",
     singular: "trek",
     plural: "Treks",
     intro:

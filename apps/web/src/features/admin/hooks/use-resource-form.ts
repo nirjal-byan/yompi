@@ -117,7 +117,8 @@ export function useResourceForm(resource: AdminResource, slug: string) {
   }
 
   async function remove() {
-    if (!window.confirm(`Delete this ${config.singular}? This cannot be undone.`)) return;
+    const question = [`Delete this ${config.singular}?`, config.deleteWarning];
+    if (!window.confirm([...question, "This cannot be undone."].filter(Boolean).join(" "))) return;
 
     try {
       await adminApi.remove(resource, slug);
