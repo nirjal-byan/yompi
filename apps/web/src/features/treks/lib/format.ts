@@ -29,5 +29,5 @@ export function formatEstimate(
 
 export const ESTIMATE_LABEL: Record<CostBasis, string> = {
   PERMITS_ONLY: "Permit fees",
-  PERMITS_AND_DAILY_COSTS: "Permits, food and lodging",
+  PERMITS_AND_DAILY_COSTS: "Permits and daily costs",
 };
