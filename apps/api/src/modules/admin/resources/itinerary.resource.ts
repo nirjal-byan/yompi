@@ -36,6 +36,18 @@ export function createItineraryResource(
       failValidation([fieldError("trekSlug", `Unknown trek: ${day.trekSlug}`)]);
     }
 
+    const clash = await db.$queryRaw<{ found: number }[]>`
+      SELECT 1 AS found FROM "ItineraryDay" d JOIN "Trek" t ON t.id = d."trekId"
+      WHERE t.slug = ${day.trekSlug} AND d."dayNumber" = ${day.dayNumber}::int AND d.slug <> ${day.slug}`;
+    if (clash.length > 0) {
+      failValidation([
+        fieldError(
+          "dayNumber",
+          `This trek already has a day ${day.dayNumber}. Pick another number.`,
+        ),
+      ]);
+    }
+
     return day;
   }
 
