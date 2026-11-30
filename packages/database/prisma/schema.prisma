@@ -306,7 +306,7 @@ model Condition {
   summary    String
   category   ConditionCategory
   trekId     String?
-  trek       Trek?             @relation(fields: [trekId], references: [id], onDelete: SetNull)
+  trek       Trek?             @relation(fields: [trekId], references: [id], onDelete: Cascade)
   sourceName String
   sourceUrl  String
   verifiedAt DateTime
