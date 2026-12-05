@@ -80,6 +80,7 @@ export class TreksService {
           endPlace: true,
           notes: true,
           trailId: true,
+          mapFeatureId: true,
           permits: { select: { permit: { select: { amountNpr: true, unit: true } } } },
         },
         orderBy: { name: "asc" },

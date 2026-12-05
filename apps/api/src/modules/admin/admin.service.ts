@@ -9,7 +9,7 @@ import { createItineraryResource } from "./resources/itinerary.resource.js";
 import { createPermitResource } from "./resources/permit.resource.js";
 import { type CrudOperations, ResourceCrud } from "./resources/resource-crud.js";
 import type { Database } from "./resources/resource-definition.js";
-import { listTrailNames } from "./resources/trails.js";
+import { listMapFeatureNames, listTrailNames } from "./resources/trails.js";
 import { createTrekResource } from "./resources/trek.resource.js";
 
 const isAdminResource = (name: string): name is AdminResource =>
@@ -42,6 +42,10 @@ export class AdminService {
 
   trailNames(): Promise<string[]> {
     return listTrailNames(this.prisma.client);
+  }
+
+  mapFeatureNames(): Promise<string[]> {
+    return listMapFeatureNames(this.prisma.client);
   }
 
   async overview(): Promise<AdminOverview> {

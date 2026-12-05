@@ -35,6 +35,11 @@ export class AdminController {
     return this.admin.trailNames();
   }
 
+  @Get("map-features")
+  mapFeatures() {
+    return this.admin.mapFeatureNames();
+  }
+
   @Get(":resource")
   list(@Param("resource") resource: string) {
     return this.admin.crud(resource).list();
