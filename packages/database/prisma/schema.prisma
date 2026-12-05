@@ -178,7 +178,8 @@ model GeoFeature {
   source     DataSource                              @relation(fields: [sourceId], references: [id])
   sourceRef  String
   fetchedAt  DateTime                                @default(now())
-  treks      Trek[]
+  treks      Trek[]                                  @relation("TrekTrail")
+  mapTreks   Trek[]                                  @relation("TrekMapFeature")
 
   @@unique([sourceId, sourceRef])
   @@index([kind])
@@ -215,7 +216,9 @@ model Trek {
   name          String
   region        String
   trailId       String?
-  trail         GeoFeature?    @relation(fields: [trailId], references: [id], onDelete: SetNull)
+  trail         GeoFeature?    @relation("TrekTrail", fields: [trailId], references: [id], onDelete: SetNull)
+  mapFeatureId  String?
+  mapFeature    GeoFeature?    @relation("TrekMapFeature", fields: [mapFeatureId], references: [id], onDelete: SetNull)
   minDays       Int
   maxDays       Int
   highestPointM Int?

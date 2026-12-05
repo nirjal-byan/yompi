@@ -22,6 +22,7 @@ const FILES = {
       "name",
       "region",
       "trailName",
+      "mapFeatureName",
       "minDays",
       "maxDays",
       "highestPointM",
@@ -161,6 +162,11 @@ async function main() {
   const trailNames = new Set(
     (await prisma.$queryRaw`SELECT name FROM "GeoFeature" WHERE kind = 'TRAIL'`).map((r) => r.name),
   );
+  const mapFeatureNames = new Set(
+    (
+      await prisma.$queryRaw`SELECT name FROM "GeoFeature" WHERE kind::text = ANY(ARRAY['PEAK','LAKE','PASS','GATEWAY','CITY'])`
+    ).map((r) => r.name),
+  );
   const trekSlugs = treks
     ? new Set(treks.map((t) => t.slug))
     : new Set((await prisma.$queryRaw`SELECT slug FROM "Trek"`).map((r) => r.slug));
@@ -168,6 +174,13 @@ async function main() {
     if (t.trailName && !trailNames.has(t.trailName)) {
       fail(
         `treks.csv (${t.slug}): trailName "${t.trailName}" is not an imported trail. Known trails: ${[...trailNames].join(", ")}`,
+      );
+    }
+  }
+  for (const t of treks ?? []) {
+    if (t.mapFeatureName && !mapFeatureNames.has(t.mapFeatureName)) {
+      fail(
+        `treks.csv (${t.slug}): mapFeatureName "${t.mapFeatureName}" is not a peak, lake, pass or village on the map`,
       );
     }
   }
@@ -198,13 +211,14 @@ async function main() {
     async (tx) => {
       for (const t of treks ?? []) {
         await tx.$executeRaw`
-          INSERT INTO "Trek" (id, slug, name, region, "trailId", "minDays", "maxDays", "highestPointM", "startPlace", "endPlace", notes,
+          INSERT INTO "Trek" (id, slug, name, region, "trailId", "mapFeatureId", "minDays", "maxDays", "highestPointM", "startPlace", "endPlace", notes,
                               "sourceName", "sourceUrl", "verifiedAt", "createdAt", "updatedAt")
           VALUES (gen_random_uuid()::text, ${t.slug}, ${t.name}, ${t.region},
                   (SELECT id FROM "GeoFeature" WHERE kind = 'TRAIL' AND name = ${t.trailName ?? null}::text LIMIT 1),
+                  (SELECT id FROM "GeoFeature" WHERE kind::text = ANY(ARRAY['PEAK','LAKE','PASS','GATEWAY','CITY']) AND name = ${t.mapFeatureName ?? null}::text LIMIT 1),
                   ${t.minDays}::int, ${t.maxDays}::int, ${t.highestPointM ?? null}::int, ${t.startPlace ?? null}::text, ${t.endPlace ?? null}::text,
                   ${t.notes ?? null}::text, ${t.sourceName}, ${t.sourceUrl}, ${t.verifiedAt}::timestamp, now(), now())
-          ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, region = EXCLUDED.region, "trailId" = EXCLUDED."trailId",
+          ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, region = EXCLUDED.region, "trailId" = EXCLUDED."trailId", "mapFeatureId" = EXCLUDED."mapFeatureId",
             "minDays" = EXCLUDED."minDays", "maxDays" = EXCLUDED."maxDays", "highestPointM" = EXCLUDED."highestPointM",
             "startPlace" = EXCLUDED."startPlace", "endPlace" = EXCLUDED."endPlace", notes = EXCLUDED.notes,
             "sourceName" = EXCLUDED."sourceName", "sourceUrl" = EXCLUDED."sourceUrl", "verifiedAt" = EXCLUDED."verifiedAt", "updatedAt" = now()`;

@@ -37,6 +37,7 @@ One row per trek.
 | `slug` | Short id, lowercase with dashes. Used by the other files. |
 | `name`, `region` | Display name and region (e.g. the area of Nepal). |
 | `trailName` | Optional. Must exactly match the name of a trail on the map (for example the name shown when you click a trail). Leave blank for treks with no mapped trail yet. |
+| `mapFeatureName` | Optional. For a trek with no trail line, the name of the peak, lake, pass or village on the map that marks it (for example `Phoksundo Lake`). Leave blank if the trek has a `trailName` or no suitable place. |
 | `minDays`, `maxDays` | Typical duration range in days (`maxDays` cannot be smaller than `minDays`). |
 | `highestPointM` | Optional. Highest point of the whole trek in metres, from the source. If blank, the partly mapped trail is used, which can understate it. |
 | `startPlace`, `endPlace`, `notes` | Optional text. |

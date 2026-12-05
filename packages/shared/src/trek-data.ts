@@ -99,6 +99,7 @@ export const TrekRowSchema = z
     region: requiredText(80),
 
     trailName: optionalText(200),
+    mapFeatureName: optionalText(200),
     minDays: wholeNumber(1, 60),
     maxDays: wholeNumber(1, 60),
 
@@ -288,6 +289,7 @@ export interface TrekSummary {
   endPlace: string | null;
   notes: string | null;
   trailId: string | null;
+  mapFeatureId: string | null;
   estimatedCostNpr: number | null;
   costBasis: CostBasis | null;
 }
@@ -325,6 +327,7 @@ export interface TrekRecord extends SourcedRecord {
   name: string;
   region: string;
   trailName: string | null;
+  mapFeatureName: string | null;
   minDays: number;
   maxDays: number;
   highestPointM: number | null;
