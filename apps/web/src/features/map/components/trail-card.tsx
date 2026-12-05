@@ -71,6 +71,7 @@ export function TrailCard({ feature, trek, onClose }: TrailCardProps) {
       </div>
       <h2 className="mt-3 font-display text-2xl leading-tight font-semibold">{name}</h2>
       {nameLocal && <p className="text-sm text-muted">{nameLocal}</p>}
+      {trek && <TrekLink trek={trek} />}
 
       <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
         {mappedKm !== null && (
@@ -104,7 +105,6 @@ export function TrailCard({ feature, trek, onClose }: TrailCardProps) {
         </p>
       )}
 
-      {trek && <TrekLink trek={trek} />}
       <TrekPlanning trek={detail?.trek ?? null} loaded={!!detail} />
 
       {loading && (

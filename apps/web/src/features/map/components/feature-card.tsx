@@ -17,7 +17,7 @@ export function FeatureCard({ feature, trek, onClose }: FeatureCardProps) {
 
   return (
     <div
-      className="w-[min(320px,calc(100%-2rem))] border border-border bg-surface p-5 shadow-md"
+      className="max-h-full w-[min(320px,calc(100%-2rem))] overflow-y-auto border border-border bg-surface p-5 shadow-md"
       role="status"
     >
       <div className="flex items-start justify-between gap-3">
@@ -35,6 +35,7 @@ export function FeatureCard({ feature, trek, onClose }: FeatureCardProps) {
       </div>
       <h2 className="mt-3 font-display text-2xl leading-tight font-semibold">{name}</h2>
       {nameLocal && <p className="text-sm text-muted">{nameLocal}</p>}
+      {trek && <TrekLink trek={trek} />}
 
       {elevationM !== null && (
         <p className="mt-3 text-sm">
@@ -59,8 +60,6 @@ export function FeatureCard({ feature, trek, onClose }: FeatureCardProps) {
           )}
         </p>
       )}
-
-      {trek && <TrekLink trek={trek} />}
 
       <p className="mt-4 text-[11px] text-muted">
         Position and height from OpenStreetMap contributors.
