@@ -14,6 +14,10 @@ import {
   MAX_LABELS,
   PASS_VISIBLE_FROM_ZOOM,
   PRIORITY_PLACES,
+  TREK_FLAG_HEIGHT_PX,
+  TREK_FLAG_POLE_PX,
+  TREK_FLAG_WIDTH_PX,
+  TREK_LABEL_PREFIX,
 } from "./constants";
 import { rectsOverlap } from "./math";
 import type { CameraPosition, MapLayers, Marker, Rect } from "./types";
@@ -35,6 +39,8 @@ function isMarkerShown(
   zoomRatio: number,
   selected: boolean,
 ): boolean {
+  if (marker.trek && layers.treks) return true;
+
   switch (marker.kind) {
     case "PEAK":
       return layers.peaks;
@@ -81,6 +87,7 @@ function isEverest(marker: Marker): boolean {
 function labelRank(marker: Marker, selectedId: string | null, hovered: Marker | null): number {
   if (marker.id === selectedId) return 0;
   if (marker === hovered) return 1;
+  if (marker.trek) return 1.2;
   if (isEverest(marker)) return 1.5;
   if (isGiantPeak(marker)) return 1.8;
   if (PRIORITY_PLACES.has(marker.name)) return 2;
@@ -92,6 +99,13 @@ function labelRank(marker: Marker, selectedId: string | null, hovered: Marker | 
 }
 
 function labelText(marker: Marker): string {
+  const text = featureLabel(marker);
+  if (!marker.trek || marker.trek.name === marker.name) return text;
+
+  return `${text}\n${TREK_LABEL_PREFIX}${marker.trek.name}`;
+}
+
+function featureLabel(marker: Marker): string {
   if (marker.kind === "CITY") return marker.name.toUpperCase();
 
   const showsElevation = marker.kind === "PEAK" || marker.kind === "LAKE" || marker.kind === "PASS";
@@ -159,6 +173,21 @@ function drawPeak(
     .stroke(outline);
 }
 
+function drawTrekFlag(graphics: Graphics, marker: Marker, scale: number): void {
+  const { screenX: x, screenY: y } = marker;
+  const base = y - marker.radius * scale;
+  const top = base - TREK_FLAG_POLE_PX;
+
+  graphics.moveTo(x, base).lineTo(x, top).stroke({ width: 2, color: COLORS.ink });
+  graphics
+    .poly(
+      [x, top, x + TREK_FLAG_WIDTH_PX, top + TREK_FLAG_HEIGHT_PX / 2, x, top + TREK_FLAG_HEIGHT_PX],
+      true,
+    )
+    .fill({ color: COLORS.trek })
+    .stroke({ width: 1.25, color: COLORS.ink, join: "round" });
+}
+
 function drawMarkerShape(graphics: Graphics, marker: Marker, scale: number): void {
   const { screenX: x, screenY: y } = marker;
   const size = marker.radius * scale;
@@ -196,6 +225,7 @@ function drawMarkerShape(graphics: Graphics, marker: Marker, scale: number): voi
 
 export class MarkerLayer {
   private readonly shapes = new Graphics();
+  private readonly flags = new Graphics();
   private readonly labelBackground = new Graphics();
   private readonly labelContainer = new Container();
   private readonly labels = new Map<string, Text>();
@@ -208,7 +238,7 @@ export class MarkerLayer {
   ) {}
 
   attachTo(stage: Container): void {
-    stage.addChild(this.shapes, this.labelBackground, this.labelContainer);
+    stage.addChild(this.shapes, this.labelBackground, this.labelContainer, this.flags);
   }
 
   setHovered(marker: Marker | null): boolean {
@@ -235,6 +265,7 @@ export class MarkerLayer {
 
   draw(view: MarkerView): void {
     this.shapes.clear();
+    this.flags.clear();
     this.collectVisible(view);
     this.drawShapes(view.selectedId);
     this.drawLabels(view);
@@ -267,6 +298,10 @@ export class MarkerLayer {
     const ordered = [...this.visible].sort((a, b) => drawOrder(a) - drawOrder(b));
     for (const marker of ordered) {
       drawMarkerShape(this.shapes, marker, marker === this.hovered ? 1.3 : 1);
+    }
+
+    for (const marker of ordered) {
+      if (marker.trek) drawTrekFlag(this.flags, marker, marker === this.hovered ? 1.3 : 1);
     }
 
     const selected = this.visible.find((marker) => marker.id === selectedId);
@@ -331,12 +366,14 @@ export class MarkerLayer {
       const boxWidth = label.width + LABEL_PADDING_X * 2;
       const boxHeight = label.height + LABEL_PADDING_Y * 2;
       const gap = marker.radius + LABEL_MARKER_GAP;
+      const flagWidth = marker.trek ? TREK_FLAG_WIDTH_PX : 0;
+      const flagHeight = marker.trek ? TREK_FLAG_POLE_PX : 0;
       const { screenX: x, screenY: y } = marker;
 
       const options: Rect[] = [
-        { x: x + gap, y: y - boxHeight / 2, w: boxWidth, h: boxHeight },
+        { x: x + gap + flagWidth, y: y - boxHeight / 2, w: boxWidth, h: boxHeight },
         { x: x - gap - boxWidth, y: y - boxHeight / 2, w: boxWidth, h: boxHeight },
-        { x: x - boxWidth / 2, y: y - gap - boxHeight, w: boxWidth, h: boxHeight },
+        { x: x - boxWidth / 2, y: y - gap - flagHeight - boxHeight, w: boxWidth, h: boxHeight },
         { x: x - boxWidth / 2, y: y + gap, w: boxWidth, h: boxHeight },
       ];
       const box = options.find(fitsOnScreen);

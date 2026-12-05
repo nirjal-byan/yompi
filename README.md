@@ -20,7 +20,7 @@ YOMPI is a full-stack monorepo: Next.js, NestJS, PostgreSQL with PostGIS, and Pi
 
 ## What you can do
 
-- **Explore the map:** terrain, trails, lakes, passes and towns, with the 8,000 m peaks highlighted and a fact box for each. Layer chips filter by feature type.
+- **Explore the map:** terrain, trails, lakes, passes and towns, with the 8,000 m peaks highlighted and a fact box for each. Every trek with data on Yompi carries a magenta flag and a "Trek:" label, and the Treks chip shows only those. Layer chips filter by feature type.
 - **Pick a trek:** filter by region, price and altitude, preview each one and compare up to three side by side.
 - **Plan it:** a day-by-day itinerary starting from Kathmandu or Pokhara, where you sleep each night, permits, difficulty and a group budget calculator.
 - **Check before you go:** stays and trail condition reports.

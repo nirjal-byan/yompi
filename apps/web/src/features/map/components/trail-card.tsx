@@ -2,11 +2,12 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import type { GeoFeature, NearbyFeature } from "@yompi/shared";
+import type { GeoFeature, NearbyFeature, TrekSummary } from "@yompi/shared";
 import { cn } from "@/lib/cn";
 import { KIND_LABEL, METERS_TO_FEET } from "../constants";
 import { useFeatureDetail } from "../hooks/use-feature-detail";
 import { TrekPlanning } from "./trek-info";
+import { TrekLink } from "./trek-link";
 
 const ElevationChart = dynamic(() => import("./elevation-chart"), {
   ssr: false,
@@ -32,7 +33,13 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   );
 }
 
-export function TrailCard({ feature, onClose }: { feature: GeoFeature; onClose: () => void }) {
+interface TrailCardProps {
+  feature: GeoFeature;
+  trek?: TrekSummary;
+  onClose: () => void;
+}
+
+export function TrailCard({ feature, trek, onClose }: TrailCardProps) {
   const { detail, loading, failed } = useFeatureDetail(feature.id);
   const [chosen, setChosen] = useState<{ id: string; index: number }>({ id: feature.id, index: 0 });
   const sectionIndex = chosen.id === feature.id ? chosen.index : 0;
@@ -97,6 +104,7 @@ export function TrailCard({ feature, onClose }: { feature: GeoFeature; onClose: 
         </p>
       )}
 
+      {trek && <TrekLink trek={trek} />}
       <TrekPlanning trek={detail?.trek ?? null} loaded={!!detail} />
 
       {loading && (

@@ -11,9 +11,9 @@ import {
 import { MapInput, type MapInputHooks } from "./engine/input";
 import { clamp } from "./engine/math";
 import { MarkerLayer, type MarkerView } from "./engine/marker-layer";
-import { buildMapModel, findItem, isOnVisibleLayer, isTrail } from "./engine/model";
+import { buildMapModel, findItem, isOnVisibleLayer, isTrail, tagTrekMarkers } from "./engine/model";
 import { pickTrail } from "./engine/picking";
-import type { MapCallbacks, MapItem, MapLayers, MapModel } from "./engine/types";
+import type { MapCallbacks, MapItem, MapLayers, MapModel, TrekTag } from "./engine/types";
 import { VectorLayer } from "./engine/vector-layer";
 import { SPACE, emptyBounds, extendBounds } from "./projection";
 import { TerrainLayer } from "./terrain";
@@ -107,6 +107,11 @@ export class NepalMapEngine {
     this.linesDirty = true;
     this.fadeDirty = true;
     this.terrainDirty = true;
+    this.invalidate();
+  }
+
+  setTrekAnchors(anchors: Record<string, TrekTag>): void {
+    tagTrekMarkers(this.model, anchors);
     this.invalidate();
   }
 
@@ -217,9 +222,10 @@ export class NepalMapEngine {
 
   private handleTap(x: number, y: number): void {
     const { camera, model } = this;
-    const trailId = this.layers.trails
-      ? pickTrail(model.trails, camera.position, camera.width, camera.height, x, y)
-      : null;
+    const trailId =
+      this.layers.trails || this.layers.treks
+        ? pickTrail(model.trails, camera.position, camera.width, camera.height, x, y)
+        : null;
     const hitId = this.markerLayer.pick(x, y)?.id ?? trailId;
 
     if (hitId) this.select(hitId);
@@ -306,7 +312,7 @@ export class NepalMapEngine {
       zoom: camera.position.z,
       zoomRatio: camera.zoomRatio,
       terrainOn: this.layers.terrain,
-      trailsOn: this.layers.trails,
+      trailsOn: this.layers.trails || this.layers.treks,
       selectedId: this.selectedId,
     });
     this.linesDirty = false;

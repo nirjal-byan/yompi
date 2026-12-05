@@ -3,6 +3,7 @@ import { areAllFeaturesShown } from "../lib/engine/layers";
 import type { MapLayers } from "../lib/map-engine";
 
 const FEATURE_CHIPS: Array<{ key: keyof MapLayers; label: string }> = [
+  { key: "treks", label: "Treks" },
   { key: "peaks", label: "Peaks" },
   { key: "lakes", label: "Lakes" },
   { key: "passes", label: "Passes" },

@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { GeoFeature, GeoFeatureCollection } from "@yompi/shared";
+import type { GeoFeature, GeoFeatureCollection, TrekSummary } from "@yompi/shared";
 import { ALL_LAYERS_ON, showAllFeatures, toggleLayer as nextLayers } from "../lib/engine/layers";
 import type { MapLayers, NepalMapEngine } from "../lib/map-engine";
+import { trekAnchors } from "../lib/trek-anchors";
 import { getGeoFeatures } from "../services/geo-api";
 
-export function useMapEngine(initialFeatureId: string | null = null) {
+export function useMapEngine(initialFeatureId: string | null = null, treks: TrekSummary[] = []) {
   const hostRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<NepalMapEngine | null>(null);
   const layersRef = useRef<MapLayers>(ALL_LAYERS_ON);
   const initialFeatureIdRef = useRef(initialFeatureId);
+  const anchors = useMemo(() => trekAnchors(treks), [treks]);
+  const anchorsRef = useRef(anchors);
 
   const [data, setData] = useState<GeoFeatureCollection | null>(null);
   const [failed, setFailed] = useState(false);
@@ -47,6 +50,7 @@ export function useMapEngine(initialFeatureId: string | null = null) {
       }
 
       created.setLayers(layersRef.current);
+      created.setTrekAnchors(anchorsRef.current);
 
       const initialId = initialFeatureIdRef.current;
       if (initialId && data.features.some((feature) => feature.id === initialId)) {
@@ -63,6 +67,11 @@ export function useMapEngine(initialFeatureId: string | null = null) {
       engineRef.current = null;
     };
   }, [data]);
+
+  useEffect(() => {
+    anchorsRef.current = anchors;
+    engineRef.current?.setTrekAnchors(anchors);
+  }, [anchors]);
 
   const searchableFeatures = useMemo(
     () =>

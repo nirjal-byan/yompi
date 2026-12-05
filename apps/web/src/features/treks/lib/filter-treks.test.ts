@@ -14,6 +14,7 @@ function trek(overrides: Partial<TrekSummary>): TrekSummary {
     endPlace: null,
     notes: null,
     trailId: null,
+    mapFeatureId: null,
     estimatedCostNpr: 3000,
     costBasis: "PERMITS_ONLY",
     ...overrides,

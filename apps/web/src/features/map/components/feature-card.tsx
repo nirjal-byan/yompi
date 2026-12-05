@@ -1,8 +1,15 @@
-import type { GeoFeature } from "@yompi/shared";
+import type { GeoFeature, TrekSummary } from "@yompi/shared";
 import { KIND_LABEL, METERS_TO_FEET } from "../constants";
 import { PeakFactBox } from "./peak-facts";
+import { TrekLink } from "./trek-link";
 
-export function FeatureCard({ feature, onClose }: { feature: GeoFeature; onClose: () => void }) {
+interface FeatureCardProps {
+  feature: GeoFeature;
+  trek?: TrekSummary;
+  onClose: () => void;
+}
+
+export function FeatureCard({ feature, trek, onClose }: FeatureCardProps) {
   const { kind, name, nameLocal, elevationM, details } = feature.properties;
   const mappedKm = typeof details?.computedKm === "number" ? details.computedKm : null;
   const listedKm = typeof details?.osmDistanceKm === "number" ? details.osmDistanceKm : null;
@@ -52,6 +59,8 @@ export function FeatureCard({ feature, onClose }: { feature: GeoFeature; onClose
           )}
         </p>
       )}
+
+      {trek && <TrekLink trek={trek} />}
 
       <p className="mt-4 text-[11px] text-muted">
         Position and height from OpenStreetMap contributors.

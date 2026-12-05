@@ -7,7 +7,15 @@ import {
   GIANT_PEAK_RADIUS,
   HIGH_PEAK_ELEVATION_M,
 } from "./constants";
-import type { MapItem, MapLayers, MapModel, Marker, MarkerKind, TrailModel } from "./types";
+import type {
+  MapItem,
+  MapLayers,
+  MapModel,
+  Marker,
+  MarkerKind,
+  TrailModel,
+  TrekTag,
+} from "./types";
 
 function projectToScene(coordinates: number[][], ...boundsToExtend: Bounds[]): number[] {
   const points: number[] = [];
@@ -73,6 +81,7 @@ function buildTrailAnchor(trail: TrailModel): Marker | null {
     radius: markerRadius("TRAIL", 0),
     screenX: 0,
     screenY: 0,
+    trek: null,
   };
 }
 
@@ -93,6 +102,7 @@ function buildPlaceMarker(feature: GeoFeature): Marker {
     radius: markerRadius(kind as MarkerKind, elevation, name),
     screenX: 0,
     screenY: 0,
+    trek: null,
   };
 }
 
@@ -137,8 +147,13 @@ export function findItem(model: MapModel, id: string | null): MapItem | undefine
   return model.trails.find((trail) => trail.id === id) ?? model.markers.find((m) => m.id === id);
 }
 
+export function tagTrekMarkers(model: MapModel, anchors: Record<string, TrekTag>): void {
+  for (const marker of model.markers) marker.trek = anchors[marker.id] ?? null;
+}
+
 export function isOnVisibleLayer(item: MapItem, layers: MapLayers): boolean {
-  if (isTrail(item)) return layers.trails;
+  if (isTrail(item)) return layers.trails || layers.treks;
+  if (item.trek && layers.treks) return true;
 
   switch (item.kind) {
     case "PEAK":

@@ -18,6 +18,7 @@ describe("formatRoute", () => {
     highestPointM: null,
     notes: null,
     trailId: null,
+    mapFeatureId: null,
     estimatedCostNpr: null,
     costBasis: null,
   };

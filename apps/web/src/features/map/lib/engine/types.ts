@@ -8,10 +8,16 @@ export interface MapLayers {
   passes: boolean;
   trails: boolean;
   places: boolean;
+  treks: boolean;
 }
 
 export interface MapCallbacks {
   onSelect(feature: GeoFeature | null): void;
+}
+
+export interface TrekTag {
+  slug: string;
+  name: string;
 }
 
 export type MarkerKind = "PEAK" | "CITY" | "GATEWAY" | "LAKE" | "PASS" | "TRAIL";
@@ -22,6 +28,7 @@ export interface Marker {
   kind: MarkerKind;
   name: string;
   elevationM: number;
+  trek: TrekTag | null;
   x: number;
   y: number;
   radius: number;

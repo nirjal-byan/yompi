@@ -1,7 +1,9 @@
 "use client";
 
+import type { TrekSummary } from "@yompi/shared";
 import { useMapEngine } from "../hooks/use-map-engine";
 import { BUTTON_ZOOM_FACTOR } from "../lib/engine/constants";
+import { trekForFeature } from "../lib/trek-anchors";
 import { FeatureCard } from "./feature-card";
 import { IntroCard } from "./intro-card";
 import { LayerChips } from "./layer-chips";
@@ -13,7 +15,12 @@ import { ZoomControls } from "./zoom-controls";
 
 const isAnnapurnaTrail = (name: string) => /annapurna/i.test(name);
 
-export function ExploreMap({ initialFeatureId = null }: { initialFeatureId?: string | null }) {
+interface ExploreMapProps {
+  initialFeatureId?: string | null;
+  treks?: TrekSummary[];
+}
+
+export function ExploreMap({ initialFeatureId = null, treks = [] }: ExploreMapProps) {
   const {
     hostRef,
     data,
@@ -28,7 +35,8 @@ export function ExploreMap({ initialFeatureId = null }: { initialFeatureId?: str
     clearSelection,
     zoomBy,
     focusTrails,
-  } = useMapEngine(initialFeatureId);
+  } = useMapEngine(initialFeatureId, treks);
+  const selectedTrek = selected ? trekForFeature(treks, selected.id) : undefined;
 
   return (
     <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-5 px-6 py-6">
@@ -67,10 +75,10 @@ export function ExploreMap({ initialFeatureId = null }: { initialFeatureId?: str
 
             <div className="absolute bottom-3 left-3 flex max-h-[calc(100%-1.5rem)] max-w-[calc(100%-1.5rem)]">
               {selected?.properties.kind === "TRAIL" && (
-                <TrailCard feature={selected} onClose={clearSelection} />
+                <TrailCard feature={selected} trek={selectedTrek} onClose={clearSelection} />
               )}
               {selected && selected.properties.kind !== "TRAIL" && (
-                <FeatureCard feature={selected} onClose={clearSelection} />
+                <FeatureCard feature={selected} trek={selectedTrek} onClose={clearSelection} />
               )}
               {!selected && <IntroCard onStart={() => focusTrails(isAnnapurnaTrail)} />}
             </div>

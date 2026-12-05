@@ -12,7 +12,13 @@ export const COLORS = {
   peakEverest: 0xffd34e,
   snow: 0xffffff,
   lake: 0x4f9fc6,
+  trek: 0xe0457b,
 };
+
+export const TREK_FLAG_POLE_PX = 20;
+export const TREK_FLAG_WIDTH_PX = 15;
+export const TREK_FLAG_HEIGHT_PX = 10;
+export const TREK_LABEL_PREFIX = "Trek: ";
 
 export const HIGH_PEAK_ELEVATION_M = 6000;
 export const EIGHT_THOUSANDER_ELEVATION_M = 8000;

@@ -7,11 +7,13 @@ export const ALL_LAYERS_ON: MapLayers = {
   passes: true,
   trails: true,
   places: true,
+  treks: true,
 };
 
 export type FeatureLayerKey = Exclude<keyof MapLayers, "terrain">;
 
 export const FEATURE_LAYER_KEYS: FeatureLayerKey[] = [
+  "treks",
   "peaks",
   "lakes",
   "passes",
