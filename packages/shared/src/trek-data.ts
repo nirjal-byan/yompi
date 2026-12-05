@@ -157,7 +157,7 @@ export const StayRowSchema = z.object({
   name: requiredText(160),
   place: requiredText(120),
   trekSlug: slug,
-  tier: StayTierSchema,
+  tier: z.preprocess(blankToUndefined, StayTierSchema.optional()),
   pricePerNightNpr: optionalWholeNumber(0, 1_000_000),
   elevationM: optionalWholeNumber(0, 9000),
   notes: optionalText(),
@@ -359,7 +359,7 @@ export interface StayRecord extends SourcedRecord {
   name: string;
   place: string;
   trekSlug: string;
-  tier: StayTier;
+  tier: StayTier | null;
   pricePerNightNpr: number | null;
   elevationM: number | null;
   notes: string | null;
@@ -402,7 +402,7 @@ export interface ItineraryDayRecord extends SourcedRecord {
 
 export interface ItineraryStay {
   name: string;
-  tier: StayTier;
+  tier: StayTier | null;
   pricePerNightNpr: number | null;
 }
 

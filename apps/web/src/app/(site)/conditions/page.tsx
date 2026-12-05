@@ -14,9 +14,8 @@ async function ConditionList() {
   if (!conditions) return <p className="text-muted">Conditions could not be loaded right now.</p>;
   if (conditions.length === 0) {
     return (
-      <p className="border border-border-soft bg-surface p-6 text-sm text-muted">
-        No condition reports have been added yet. We only show reports that come with a source and a
-        check date.
+      <p className="border border-border-soft bg-surface p-6 text-base font-semibold">
+        No data currently, Coming soon!
       </p>
     );
   }

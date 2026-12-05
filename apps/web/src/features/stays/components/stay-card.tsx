@@ -7,7 +7,7 @@ export function StayCard({ stay }: { stay: StayInfo }) {
   return (
     <article className="flex h-full flex-col gap-2 border border-border-soft bg-surface p-5">
       <p className="font-mono text-[10px] text-accent uppercase">
-        {TIER_LABEL[stay.tier]} · {stay.trekName}
+        {[stay.tier && TIER_LABEL[stay.tier], stay.trekName].filter(Boolean).join(" · ")}
       </p>
       <h3 className="font-display text-2xl font-semibold">{stay.name}</h3>
       <p className="text-sm text-muted">

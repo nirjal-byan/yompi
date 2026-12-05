@@ -36,7 +36,7 @@ export function createStayResource(db: Database): ResourceDefinition<StayRecord,
     await db.$executeRaw`
       INSERT INTO "Stay" (id, slug, name, place, "trekId", tier, "pricePerNightNpr", "elevationM", notes, "sourceName", "sourceUrl", "verifiedAt", "createdAt", "updatedAt")
       VALUES (gen_random_uuid()::text, ${stay.slug}, ${stay.name}, ${stay.place}, (SELECT id FROM "Trek" WHERE slug = ${stay.trekSlug}),
-              ${stay.tier}::"AccommodationTier", ${stay.pricePerNightNpr ?? null}::int, ${stay.elevationM ?? null}::int,
+              ${stay.tier ?? null}::"AccommodationTier", ${stay.pricePerNightNpr ?? null}::int, ${stay.elevationM ?? null}::int,
               ${stay.notes ?? null}::text, ${stay.sourceName}, ${stay.sourceUrl}, ${stay.verifiedAt}::timestamp, now(), now())
       ON CONFLICT (slug) DO UPDATE SET name = EXCLUDED.name, place = EXCLUDED.place, "trekId" = EXCLUDED."trekId",
         tier = EXCLUDED.tier, "pricePerNightNpr" = EXCLUDED."pricePerNightNpr", "elevationM" = EXCLUDED."elevationM",

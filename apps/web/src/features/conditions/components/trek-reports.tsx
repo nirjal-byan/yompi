@@ -9,7 +9,7 @@ export function TrekReports({ conditions }: { conditions: ConditionInfo[] }) {
   if (conditions.length === 0) {
     return (
       <p className="text-sm text-muted">
-        No reports for this trek yet. Confirm conditions locally before you set off.
+        No data currently, Coming soon! Confirm conditions locally before you set off.
       </p>
     );
   }

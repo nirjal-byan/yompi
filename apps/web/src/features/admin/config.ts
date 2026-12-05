@@ -315,7 +315,13 @@ export const CONFIGS: Record<AdminResource, ResourceConfig> = {
         required: true,
         emptyLabel: "Choose a trek",
       },
-      { name: "tier", label: "Comfort level", type: "select", required: true, options: STAY_TIERS },
+      {
+        name: "tier",
+        label: "Comfort level",
+        type: "select",
+        options: STAY_TIERS,
+        help: "Optional. Leave empty if your source does not say.",
+      },
       {
         name: "pricePerNightNpr",
         label: "Price per night (NPR)",

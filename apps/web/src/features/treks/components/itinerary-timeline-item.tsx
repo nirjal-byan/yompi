@@ -1,3 +1,4 @@
+import type { ItineraryStay } from "@yompi/shared";
 import { cn } from "@/lib/cn";
 import { formatMetres, formatNpr } from "../lib/format";
 import type { JourneyStep } from "../lib/journey";
@@ -14,6 +15,21 @@ interface ItineraryTimelineItemProps {
 
 function routeText(step: JourneyStep): string {
   return step.fromPlace === step.toPlace ? step.fromPlace : `${step.fromPlace} → ${step.toPlace}`;
+}
+
+function StayDetails({
+  tier,
+  pricePerNightNpr,
+}: {
+  tier: ItineraryStay["tier"];
+  pricePerNightNpr: number | null;
+}) {
+  const details = [
+    tier && TIER_LABEL[tier],
+    pricePerNightNpr && `${formatNpr(pricePerNightNpr)} / night`,
+  ].filter(Boolean);
+
+  return details.length > 0 ? <span className="text-muted">({details.join(", ")})</span> : null;
 }
 
 function Details({ step }: { step: JourneyStep }) {
@@ -33,10 +49,7 @@ function Details({ step }: { step: JourneyStep }) {
             {step.stays.map((stay) => (
               <li key={stay.name}>
                 {stay.name}{" "}
-                <span className="text-muted">
-                  ({TIER_LABEL[stay.tier]}
-                  {stay.pricePerNightNpr ? `, ${formatNpr(stay.pricePerNightNpr)} / night` : ""})
-                </span>
+                <StayDetails tier={stay.tier} pricePerNightNpr={stay.pricePerNightNpr} />
               </li>
             ))}
           </ul>
