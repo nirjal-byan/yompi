@@ -1,10 +1,12 @@
 import { Container, Graphics } from "pixi.js";
 import { SPACE, project } from "../projection";
 import {
+  BOUNDARY_THIN_PX,
   COLORS,
   LINE_REDRAW_MAX_RATIO,
   LINE_REDRAW_MIN_RATIO,
   LINE_REDRAW_SETTLED_TOLERANCE,
+  TRAIL_THIN_PX,
 } from "./constants";
 import { thinPoints } from "./math";
 import type { MapModel, TrailModel } from "./types";
@@ -19,15 +21,18 @@ export interface LineView {
 
 const GRATICULE = { west: 76, east: 93, south: 22, north: 33 };
 
+const TRAIL_STROKE = { cap: "round", join: "bevel" } as const;
+
 export class VectorLayer {
   private readonly lines = new Graphics();
+  private readonly highlight = new Graphics();
   private readonly fade = new Graphics();
   private drawnAtZoom = 0;
 
   constructor(private readonly model: MapModel) {}
 
   attachTo(scene: Container): void {
-    scene.addChild(this.fade, this.lines);
+    scene.addChild(this.fade, this.lines, this.highlight);
   }
 
   needsRedraw(zoom: number, settled: boolean): boolean {
@@ -45,7 +50,23 @@ export class VectorLayer {
 
     if (!view.terrainOn) this.drawGraticule(view.zoomRatio, pixel);
     this.drawBoundary(view.terrainOn, pixel);
-    if (view.trailsOn) this.drawTrails(view.selectedId, pixel);
+    if (view.trailsOn) this.drawTrails(pixel);
+  }
+
+  drawSelection(view: LineView): void {
+    this.highlight.clear();
+    if (!view.trailsOn || !view.selectedId) return;
+
+    const selected = this.model.trails.filter((trail) => trail.id === view.selectedId);
+    if (selected.length === 0) return;
+
+    const pixel = SPACE / (this.drawnAtZoom || view.zoom);
+    const paths = this.thinTrails(selected, pixel);
+
+    this.traceTrails(this.highlight, paths);
+    this.highlight.stroke({ width: 9 * pixel, color: COLORS.accent, alpha: 0.35, ...TRAIL_STROKE });
+    this.traceTrails(this.highlight, paths);
+    this.highlight.stroke({ width: 3 * pixel, color: COLORS.trail, ...TRAIL_STROKE });
   }
 
   drawFade(terrainOn: boolean): void {
@@ -97,37 +118,31 @@ export class VectorLayer {
 
   private drawBoundary(terrainOn: boolean, pixel: number): void {
     for (const ring of this.model.boundary) {
-      const outline = this.lines.poly(thinPoints(ring, 1.2 * pixel), true);
+      const outline = this.lines.poly(thinPoints(ring, BOUNDARY_THIN_PX * pixel), true);
       if (!terrainOn) outline.fill({ color: COLORS.land });
-      outline.stroke({ width: (terrainOn ? 2 : 1.75) * pixel, color: COLORS.ink, join: "round" });
+      outline.stroke({ width: (terrainOn ? 2 : 1.75) * pixel, color: COLORS.ink, join: "bevel" });
     }
   }
 
-  private traceTrails(trails: TrailModel[], pixel: number): void {
-    for (const trail of trails) {
-      for (const line of trail.lines) {
-        const points = thinPoints(line.points, 1.5 * pixel);
-        this.lines.moveTo(points[0], points[1]);
-        for (let i = 2; i < points.length; i += 2) this.lines.lineTo(points[i], points[i + 1]);
-      }
+  private thinTrails(trails: TrailModel[], pixel: number): number[][] {
+    return trails.flatMap((trail) =>
+      trail.lines.map((line) => thinPoints(line.points, TRAIL_THIN_PX * pixel)),
+    );
+  }
+
+  private traceTrails(target: Graphics, paths: number[][]): void {
+    for (const points of paths) {
+      target.moveTo(points[0], points[1]);
+      for (let i = 2; i < points.length; i += 2) target.lineTo(points[i], points[i + 1]);
     }
   }
 
-  private drawTrails(selectedId: string | null, pixel: number): void {
-    const { trails } = this.model;
-    const round = { cap: "round", join: "round" } as const;
+  private drawTrails(pixel: number): void {
+    const paths = this.thinTrails(this.model.trails, pixel);
 
-    this.traceTrails(trails, pixel);
-    this.lines.stroke({ width: 5 * pixel, color: COLORS.ink, ...round });
-    this.traceTrails(trails, pixel);
-    this.lines.stroke({ width: 3 * pixel, color: COLORS.trail, ...round });
-
-    const selected = trails.filter((trail) => trail.id === selectedId);
-    if (selected.length === 0) return;
-
-    this.traceTrails(selected, pixel);
-    this.lines.stroke({ width: 9 * pixel, color: COLORS.accent, alpha: 0.35, ...round });
-    this.traceTrails(selected, pixel);
-    this.lines.stroke({ width: 3 * pixel, color: COLORS.trail, ...round });
+    this.traceTrails(this.lines, paths);
+    this.lines.stroke({ width: 5 * pixel, color: COLORS.ink, ...TRAIL_STROKE });
+    this.traceTrails(this.lines, paths);
+    this.lines.stroke({ width: 3 * pixel, color: COLORS.trail, ...TRAIL_STROKE });
   }
 }

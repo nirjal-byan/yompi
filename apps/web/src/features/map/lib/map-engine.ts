@@ -48,6 +48,7 @@ export class NepalMapEngine {
   private lastTerrainUpdate = 0;
   private needsDraw = true;
   private linesDirty = true;
+  private selectionDirty = true;
   private fadeDirty = true;
   private terrainDirty = true;
 
@@ -132,7 +133,7 @@ export class NepalMapEngine {
     if (item && focus) this.focusOn(item);
 
     this.callbacks.onSelect(item ? item.feature : null);
-    this.linesDirty = true;
+    this.selectionDirty = true;
     this.invalidate();
   }
 
@@ -282,7 +283,8 @@ export class NepalMapEngine {
     const { easing, changed, moving } = this.camera.step(deltaMs);
     let needsMoreFrames = moving;
 
-    const shouldRedraw = changed || this.needsDraw || this.linesDirty || this.terrainDirty;
+    const shouldRedraw =
+      changed || this.needsDraw || this.linesDirty || this.selectionDirty || this.terrainDirty;
     if (shouldRedraw) {
       this.needsDraw = false;
       this.applyCameraToScene();
@@ -306,16 +308,21 @@ export class NepalMapEngine {
 
   private redrawLines(easing: boolean): void {
     const { camera, vectorLayer } = this;
-    if (!this.linesDirty && !vectorLayer.needsRedraw(camera.position.z, !easing)) return;
+    const full = this.linesDirty || vectorLayer.needsRedraw(camera.position.z, !easing);
+    if (!full && !this.selectionDirty) return;
 
-    vectorLayer.drawLines({
+    const view = {
       zoom: camera.position.z,
       zoomRatio: camera.zoomRatio,
       terrainOn: this.layers.terrain,
       trailsOn: this.layers.trails || this.layers.treks,
       selectedId: this.selectedId,
-    });
+    };
+
+    if (full) vectorLayer.drawLines(view);
+    vectorLayer.drawSelection(view);
     this.linesDirty = false;
+    this.selectionDirty = false;
   }
 
   private redrawFade(): void {

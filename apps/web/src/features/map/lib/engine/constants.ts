@@ -45,6 +45,9 @@ export const MAX_PIXEL_RATIO = 1.5;
 export const TERRAIN_MARGIN_WORLD_UNITS = 30;
 export const TERRAIN_REFRESH_INTERVAL_MS = 90;
 
+export const TRAIL_THIN_PX = 2.5;
+export const BOUNDARY_THIN_PX = 1.8;
+
 export const LINE_REDRAW_MIN_RATIO = 0.65;
 export const LINE_REDRAW_MAX_RATIO = 1.55;
 export const LINE_REDRAW_SETTLED_TOLERANCE = 0.06;
