@@ -220,7 +220,9 @@ Verify everything is up:
 ```powershell
 pnpm build                     # build web + api
 pnpm lint                      # eslint (web) + oxlint (api)
-pnpm --filter api test         # API unit tests (Vitest)
+pnpm test                      # unit tests for the web app and the API (Vitest)
+pnpm --filter api test         # API unit tests only
+pnpm --filter web test         # web unit tests only
 pnpm --filter api test:e2e     # API e2e tests (Vitest + supertest)
 ```
 
