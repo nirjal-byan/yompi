@@ -1,7 +1,16 @@
 import { ADMIN_RESOURCES, type AdminResource } from "@yompi/shared";
 
 export type FieldType =
-  "text" | "textarea" | "number" | "date" | "url" | "select" | "trail" | "trek" | "treks";
+  | "text"
+  | "textarea"
+  | "number"
+  | "date"
+  | "url"
+  | "select"
+  | "trail"
+  | "mapFeature"
+  | "trek"
+  | "treks";
 
 export interface FieldDef {
   name: string;
@@ -140,6 +149,12 @@ export const CONFIGS: Record<AdminResource, ResourceConfig> = {
         label: "Trail on the map",
         type: "trail",
         help: "Optional. Pick the map trail this trek follows. Leave empty for treks that have no line on the map yet.",
+      },
+      {
+        name: "mapFeatureName",
+        label: "Place on the map",
+        type: "mapFeature",
+        help: "Optional. For a trek with no trail line, pick the peak, lake, pass or village that marks it on the map.",
       },
       {
         name: "minDays",

@@ -26,6 +26,7 @@ export function ResourceForm({ resource, slug }: ResourceFormProps) {
         invalid={Boolean(errors[field.name])}
         locked={field.name === "slug" && !isNew}
         trails={form.trails}
+        mapFeatures={form.mapFeatures}
         treks={form.treks}
         onChange={(value) => form.changeValue(field.name, value)}
       />

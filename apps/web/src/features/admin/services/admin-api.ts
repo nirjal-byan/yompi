@@ -36,6 +36,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const adminApi = {
   overview: () => request<AdminOverview>("/overview"),
   trails: () => request<string[]>("/trails"),
+  mapFeatures: () => request<string[]>("/map-features"),
   list: <T>(resource: AdminResource) => request<T[]>(`/${resource}`),
   get: <T>(resource: AdminResource, slug: string) => request<T>(`/${resource}/${slug}`),
   create: <T>(resource: AdminResource, data: unknown) =>

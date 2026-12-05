@@ -11,6 +11,7 @@ interface FieldControlProps {
   invalid: boolean;
   locked: boolean;
   trails: string[];
+  mapFeatures: string[];
   treks: TrekOption[];
   onChange: (value: FormValue) => void;
 }
@@ -88,6 +89,7 @@ export function FieldControl({
   invalid,
   locked,
   trails,
+  mapFeatures,
   treks,
   onChange,
 }: FieldControlProps) {
@@ -115,6 +117,17 @@ export function FieldControl({
           {...attributes}
           options={trails.map((name) => ({ value: name, label: name }))}
           emptyLabel="Not linked to a map trail"
+          value={text}
+          onChange={onChange}
+        />
+      );
+
+    case "mapFeature":
+      return (
+        <OptionSelect
+          {...attributes}
+          options={mapFeatures.map((name) => ({ value: name, label: name }))}
+          emptyLabel="No marker on the map"
           value={text}
           onChange={onChange}
         />

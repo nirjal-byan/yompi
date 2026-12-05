@@ -28,6 +28,7 @@ export function useResourceForm(resource: AdminResource, slug: string) {
 
   const fields = useMemo(() => [...config.fields, ...SOURCE_FIELDS], [config]);
   const needsTrails = config.fields.some((field) => field.type === "trail");
+  const needsMapFeatures = config.fields.some((field) => field.type === "mapFeature");
   const needsTreks = config.fields.some((field) => field.type === "trek" || field.type === "treks");
 
   const [values, setValues] = useState<FormValues>(() => ({
@@ -38,6 +39,7 @@ export function useResourceForm(resource: AdminResource, slug: string) {
   const [loading, setLoading] = useState(!isNew);
   const [notFound, setNotFound] = useState(false);
   const [trails, setTrails] = useState<string[]>([]);
+  const [mapFeatures, setMapFeatures] = useState<string[]>([]);
   const [treks, setTreks] = useState<TrekOption[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -50,6 +52,13 @@ export function useResourceForm(resource: AdminResource, slug: string) {
       adminApi
         .trails()
         .then((names) => !cancelled && setTrails(names))
+        .catch(() => undefined);
+    }
+
+    if (needsMapFeatures) {
+      adminApi
+        .mapFeatures()
+        .then((names) => !cancelled && setMapFeatures(names))
         .catch(() => undefined);
     }
 
@@ -74,7 +83,7 @@ export function useResourceForm(resource: AdminResource, slug: string) {
     return () => {
       cancelled = true;
     };
-  }, [resource, slug, isNew, fields, needsTrails, needsTreks]);
+  }, [resource, slug, isNew, fields, needsTrails, needsMapFeatures, needsTreks]);
 
   function changeValue(name: string, value: FormValue) {
     if (name === "slug") setSlugEdited(true);
@@ -138,6 +147,7 @@ export function useResourceForm(resource: AdminResource, slug: string) {
     loading,
     notFound,
     trails,
+    mapFeatures,
     treks,
     changeValue,
     submit,
