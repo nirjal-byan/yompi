@@ -37,6 +37,7 @@ export function ExploreMap({ initialFeatureId = null, treks = [] }: ExploreMapPr
     focusTrails,
   } = useMapEngine(initialFeatureId, treks);
   const selectedTrek = selected ? trekForFeature(treks, selected.id) : undefined;
+  const hasMappedTreks = treks.some((trek) => trek.trailId ?? trek.mapFeatureId);
 
   return (
     <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-5 px-6 py-6">
@@ -55,7 +56,12 @@ export function ExploreMap({ initialFeatureId = null, treks = [] }: ExploreMapPr
         <MapSearch features={searchableFeatures} onPick={(feature) => selectFeature(feature.id)} />
       </div>
 
-      <LayerChips layers={layers} onToggle={toggleLayer} onShowAll={showAllLayers} />
+      <LayerChips
+        layers={layers}
+        onToggle={toggleLayer}
+        onShowAll={showAllLayers}
+        showTreks={hasMappedTreks}
+      />
 
       <section className="relative h-[calc(100dvh-380px)] min-h-[460px] overflow-hidden border border-border bg-[#f1ebdc]">
         <div ref={hostRef} className="absolute inset-0" />

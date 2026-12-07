@@ -19,10 +19,12 @@ interface LayerChipsProps {
   layers: MapLayers;
   onToggle: (key: keyof MapLayers) => void;
   onShowAll: () => void;
+  showTreks: boolean;
 }
 
-export function LayerChips({ layers, onToggle, onShowAll }: LayerChipsProps) {
+export function LayerChips({ layers, onToggle, onShowAll, showTreks }: LayerChipsProps) {
   const showingAll = areAllFeaturesShown(layers);
+  const chips = FEATURE_CHIPS.filter(({ key }) => key !== "treks" || showTreks);
 
   return (
     <div className="flex flex-wrap gap-2" role="group" aria-label="Map layers">
@@ -43,7 +45,7 @@ export function LayerChips({ layers, onToggle, onShowAll }: LayerChipsProps) {
       >
         All
       </button>
-      {FEATURE_CHIPS.map(({ key, label }) => {
+      {chips.map(({ key, label }) => {
         const active = !showingAll && layers[key];
 
         return (
