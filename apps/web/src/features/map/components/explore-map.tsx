@@ -33,7 +33,9 @@ export function ExploreMap({ initialFeatureId = null, treks = [] }: ExploreMapPr
     showAllLayers,
     selected,
     searchableFeatures,
-    selectFeature,
+    isolated,
+    isolateFeature,
+    clearIsolation,
     clearSelection,
     zoomBy,
     focusTrails,
@@ -56,7 +58,12 @@ export function ExploreMap({ initialFeatureId = null, treks = [] }: ExploreMapPr
             Explore Nepal like a game. Plan your trek for the real world.
           </p>
         </div>
-        <MapSearch features={searchableFeatures} onPick={(feature) => selectFeature(feature.id)} />
+        <MapSearch
+          features={searchableFeatures}
+          active={isolated}
+          onPick={isolateFeature}
+          onClear={clearIsolation}
+        />
       </div>
 
       <LayerChips

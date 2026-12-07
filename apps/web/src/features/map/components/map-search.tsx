@@ -3,14 +3,19 @@
 import { useMemo, useState } from "react";
 import type { GeoFeature } from "@yompi/shared";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/cn";
 import { KIND_LABEL } from "../constants";
 
 export function MapSearch({
   features,
+  active,
   onPick,
+  onClear,
 }: {
   features: GeoFeature[];
+  active: GeoFeature | null;
   onPick: (feature: GeoFeature) => void;
+  onClear: () => void;
 }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -38,13 +43,19 @@ export function MapSearch({
     setOpen(false);
   }
 
+  function clear() {
+    setQuery("");
+    onClear();
+  }
+
   return (
     <div className="relative w-full max-w-[420px]">
       <Input
         type="search"
         aria-label="Find a mountain, trail or village"
         placeholder="Find a mountain, trail or village"
-        value={query}
+        value={active ? active.properties.name : query}
+        readOnly={Boolean(active)}
         onChange={(e) => {
           setQuery(e.target.value);
           setOpen(true);
@@ -55,9 +66,22 @@ export function MapSearch({
           if (e.key === "Enter" && results[0]) pick(results[0]);
           if (e.key === "Escape") setOpen(false);
         }}
-        className="h-11 border-border"
+        className={cn(
+          "h-11 border-border [&::-webkit-search-cancel-button]:hidden",
+          active && "pr-11 font-medium",
+        )}
       />
-      {open && query.trim() && (
+      {active && (
+        <button
+          type="button"
+          aria-label={`Clear ${active.properties.name}`}
+          onClick={clear}
+          className="absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center border-2 border-foreground bg-surface text-sm leading-none transition-colors hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          ✕
+        </button>
+      )}
+      {!active && open && query.trim() && (
         <ul className="absolute top-full right-0 left-0 z-20 border border-border bg-surface shadow-md">
           {results.length === 0 ? (
             <li className="px-4 py-3 text-sm text-muted">

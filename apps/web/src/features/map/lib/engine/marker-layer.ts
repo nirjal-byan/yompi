@@ -29,6 +29,7 @@ export interface MarkerView {
   zoomRatio: number;
   layers: MapLayers;
   selectedId: string | null;
+  isolatedId: string | null;
 }
 
 const SCREEN_MARGIN_PX = 20;
@@ -272,12 +273,15 @@ export class MarkerLayer {
   }
 
   private collectVisible(view: MarkerView): void {
-    const { camera, width, height, zoomRatio, layers, selectedId } = view;
+    const { camera, width, height, zoomRatio, layers, selectedId, isolatedId } = view;
     this.visible = [];
 
     for (const marker of this.markers) {
       const selected = marker.id === selectedId;
-      if (!isMarkerShown(marker, layers, zoomRatio, selected)) continue;
+      const shown = isolatedId
+        ? marker.id === isolatedId
+        : isMarkerShown(marker, layers, zoomRatio, selected);
+      if (!shown) continue;
 
       const screenX = (marker.x - camera.x) * camera.z + width / 2;
       const screenY = (marker.y - camera.y) * camera.z + height / 2;

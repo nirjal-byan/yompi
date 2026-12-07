@@ -11,6 +11,7 @@ export function useMapEngine(initialFeatureId: string | null = null, treks: Trek
   const hostRef = useRef<HTMLDivElement>(null);
   const engineRef = useRef<NepalMapEngine | null>(null);
   const layersRef = useRef<MapLayers>(ALL_LAYERS_ON);
+  const isolatedRef = useRef<GeoFeature | null>(null);
   const initialFeatureIdRef = useRef(initialFeatureId);
   const anchors = useMemo(() => trekAnchors(treks), [treks]);
   const anchorsRef = useRef(anchors);
@@ -20,6 +21,7 @@ export function useMapEngine(initialFeatureId: string | null = null, treks: Trek
   const [attempt, setAttempt] = useState(0);
   const [layers, setLayers] = useState<MapLayers>(ALL_LAYERS_ON);
   const [selected, setSelected] = useState<GeoFeature | null>(null);
+  const [isolated, setIsolated] = useState<GeoFeature | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -79,7 +81,21 @@ export function useMapEngine(initialFeatureId: string | null = null, treks: Trek
     [data],
   );
 
+  function clearIsolation() {
+    if (!isolatedRef.current) return;
+    isolatedRef.current = null;
+    setIsolated(null);
+    engineRef.current?.isolate(null);
+  }
+
+  function isolateFeature(feature: GeoFeature) {
+    isolatedRef.current = feature;
+    setIsolated(feature);
+    engineRef.current?.isolate(feature.id);
+  }
+
   function applyLayers(next: MapLayers) {
+    clearIsolation();
     layersRef.current = next;
     setLayers(next);
     engineRef.current?.setLayers(next);
@@ -103,7 +119,9 @@ export function useMapEngine(initialFeatureId: string | null = null, treks: Trek
     showAllLayers,
     selected,
     searchableFeatures,
-    selectFeature: (id: string) => engineRef.current?.select(id, true),
+    isolated,
+    isolateFeature,
+    clearIsolation,
     clearSelection: () => engineRef.current?.select(null, false),
     zoomBy: (factor: number) => engineRef.current?.zoomBy(factor),
     focusTrails: (matches: (name: string) => boolean) => engineRef.current?.focusTrails(matches),

@@ -17,6 +17,7 @@ export interface LineView {
   terrainOn: boolean;
   trailsOn: boolean;
   selectedId: string | null;
+  isolatedId: string | null;
 }
 
 const GRATICULE = { west: 76, east: 93, south: 22, north: 33 };
@@ -50,7 +51,7 @@ export class VectorLayer {
 
     if (!view.terrainOn) this.drawGraticule(view.zoomRatio, pixel);
     this.drawBoundary(view.terrainOn, pixel);
-    if (view.trailsOn) this.drawTrails(pixel);
+    if (view.trailsOn) this.drawTrails(pixel, view.isolatedId);
   }
 
   drawSelection(view: LineView): void {
@@ -137,8 +138,11 @@ export class VectorLayer {
     }
   }
 
-  private drawTrails(pixel: number): void {
-    const paths = this.thinTrails(this.model.trails, pixel);
+  private drawTrails(pixel: number, isolatedId: string | null): void {
+    const trails = isolatedId
+      ? this.model.trails.filter((trail) => trail.id === isolatedId)
+      : this.model.trails;
+    const paths = this.thinTrails(trails, pixel);
 
     this.traceTrails(this.lines, paths);
     this.lines.stroke({ width: 5 * pixel, color: COLORS.ink, ...TRAIL_STROKE });

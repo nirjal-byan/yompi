@@ -13,7 +13,14 @@ import { clamp } from "./engine/math";
 import { MarkerLayer, type MarkerView } from "./engine/marker-layer";
 import { buildMapModel, findItem, isOnVisibleLayer, isTrail, tagTrekMarkers } from "./engine/model";
 import { pickTrail } from "./engine/picking";
-import type { MapCallbacks, MapItem, MapLayers, MapModel, TrekTag } from "./engine/types";
+import type {
+  MapCallbacks,
+  MapItem,
+  MapLayers,
+  MapModel,
+  TrailModel,
+  TrekTag,
+} from "./engine/types";
 import { VectorLayer } from "./engine/vector-layer";
 import { SPACE, emptyBounds, extendBounds } from "./projection";
 import { TerrainLayer } from "./terrain";
@@ -40,6 +47,7 @@ export class NepalMapEngine {
 
   private layers: MapLayers = ALL_LAYERS_ON;
   private selectedId: string | null = null;
+  private isolatedId: string | null = null;
 
   private ready = false;
   private destroyed = false;
@@ -103,12 +111,18 @@ export class NepalMapEngine {
     this.layers = layers;
 
     const selected = findItem(this.model, this.selectedId);
-    if (selected && !isOnVisibleLayer(selected, layers)) this.select(null);
+    if (selected && !this.isolatedId && !isOnVisibleLayer(selected, layers)) this.select(null);
 
     this.linesDirty = true;
     this.fadeDirty = true;
     this.terrainDirty = true;
     this.invalidate();
+  }
+
+  isolate(id: string | null): void {
+    this.isolatedId = id && findItem(this.model, id) ? id : null;
+    this.linesDirty = true;
+    this.select(this.isolatedId, true);
   }
 
   setTrekAnchors(anchors: Record<string, TrekTag>): void {
@@ -222,11 +236,10 @@ export class NepalMapEngine {
   }
 
   private handleTap(x: number, y: number): void {
-    const { camera, model } = this;
-    const trailId =
-      this.layers.trails || this.layers.treks
-        ? pickTrail(model.trails, camera.position, camera.width, camera.height, x, y)
-        : null;
+    const { camera } = this;
+    const trailId = this.trailsVisible()
+      ? pickTrail(this.pickableTrails(), camera.position, camera.width, camera.height, x, y)
+      : null;
     const hitId = this.markerLayer.pick(x, y)?.id ?? trailId;
 
     if (hitId) this.select(hitId);
@@ -315,8 +328,9 @@ export class NepalMapEngine {
       zoom: camera.position.z,
       zoomRatio: camera.zoomRatio,
       terrainOn: this.layers.terrain,
-      trailsOn: this.layers.trails || this.layers.treks,
+      trailsOn: this.trailsVisible(),
       selectedId: this.selectedId,
+      isolatedId: this.isolatedId,
     };
 
     if (full) vectorLayer.drawLines(view);
@@ -360,6 +374,19 @@ export class NepalMapEngine {
       zoomRatio: camera.zoomRatio,
       layers: this.layers,
       selectedId: this.selectedId,
+      isolatedId: this.isolatedId,
     };
+  }
+
+  private trailsVisible(): boolean {
+    if (this.isolatedId) return this.model.trails.some((trail) => trail.id === this.isolatedId);
+
+    return this.layers.trails || this.layers.treks;
+  }
+
+  private pickableTrails(): TrailModel[] {
+    const { trails } = this.model;
+
+    return this.isolatedId ? trails.filter((trail) => trail.id === this.isolatedId) : trails;
   }
 }
