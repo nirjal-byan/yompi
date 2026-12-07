@@ -72,7 +72,7 @@ export function TreksExplorer({ treks, images }: TreksExplorerProps) {
         </div>
 
         {filtered.length > 0 && (
-          <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {filtered.map((trek) => (
               <li key={trek.slug}>
                 <TrekCard
