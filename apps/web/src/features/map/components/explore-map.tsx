@@ -1,8 +1,10 @@
 "use client";
 
+import { useMemo } from "react";
 import type { TrekSummary } from "@yompi/shared";
 import { useMapEngine } from "../hooks/use-map-engine";
 import { BUTTON_ZOOM_FACTOR } from "../lib/engine/constants";
+import { layerCounts } from "../lib/layer-counts";
 import { trekForFeature } from "../lib/trek-anchors";
 import { FeatureCard } from "./feature-card";
 import { IntroCard } from "./intro-card";
@@ -38,6 +40,7 @@ export function ExploreMap({ initialFeatureId = null, treks = [] }: ExploreMapPr
   } = useMapEngine(initialFeatureId, treks);
   const selectedTrek = selected ? trekForFeature(treks, selected.id) : undefined;
   const hasMappedTreks = treks.some((trek) => trek.trailId ?? trek.mapFeatureId);
+  const counts = useMemo(() => (data ? layerCounts(data.features, treks) : {}), [data, treks]);
 
   return (
     <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-5 px-6 py-6">
@@ -61,6 +64,7 @@ export function ExploreMap({ initialFeatureId = null, treks = [] }: ExploreMapPr
         onToggle={toggleLayer}
         onShowAll={showAllLayers}
         showTreks={hasMappedTreks}
+        counts={counts}
       />
 
       <section className="relative h-[calc(100dvh-380px)] min-h-[460px] overflow-hidden border border-border bg-[#f1ebdc]">
