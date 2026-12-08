@@ -21,7 +21,7 @@ const FIELD_SHARE = 0.6;
 const DENSE_FROM_GRID_PX = 28;
 const MOUND_STEPS = 8;
 const MIN_SPRITE_PX = 5;
-const MAX_SPRITE_PX = 17;
+const MAX_SPRITE_PX = 22;
 
 const PALETTE = {
   hill: 0x86bd5e,

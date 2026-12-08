@@ -93,8 +93,9 @@ export function drawHouse(
   width: number,
   height: number,
   roof: number,
+  strokeWidth = 1,
 ): void {
-  const ink = { width: 1, color: COLORS.ink, join: "round" } as const;
+  const ink = { width: strokeWidth, color: COLORS.ink, join: "round" } as const;
   const wallTop = baseY - height;
 
   g.rect(cx - width / 2, wallTop, width, height)

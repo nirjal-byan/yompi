@@ -28,7 +28,7 @@ const GRID_DEGREES = 0.4;
 const SPAWN_CHANCE = 0.55;
 const MOUNTAIN_CLEARANCE_DEGREES = 0.55;
 const MIN_HOUSE_PX = 6;
-const MAX_HOUSE_PX = 12;
+const MAX_HOUSE_PX = 20;
 const ROOFS = [0xb23a2e, 0xc9573f, 0xffb43e, 0x4f9fc6];
 const PALETTE = {
   plaza: 0xe6d3a3,
@@ -137,6 +137,7 @@ export function drawVillages(g: Graphics, villages: Village[], pixel: number): v
         unit * 1.1,
         unit * 0.85,
         house.roof,
+        pixel,
       );
     }
   }
