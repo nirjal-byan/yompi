@@ -1,5 +1,5 @@
 import { Container, Graphics } from "pixi.js";
-import { SPACE, project } from "../projection";
+import { SPACE } from "../projection";
 import {
   BOUNDARY_THIN_PX,
   COLORS,
@@ -10,7 +10,8 @@ import {
   TRAIL_THIN_PX,
 } from "./constants";
 import { thinPoints } from "./math";
-import type { MapModel, TrailModel } from "./types";
+import { drawRelief } from "./relief";
+import type { MapModel, Marker, TrailModel } from "./types";
 
 export interface LineView {
   zoom: number;
@@ -20,19 +21,31 @@ export interface LineView {
   isolatedId: string | null;
 }
 
-const GRATICULE = { west: 76, east: 93, south: 22, north: 33 };
+const COAST_WIDTH_PX = 2.5;
+
+function lower(ring: number[], depth: number): number[] {
+  return ring.map((value, index) => (index % 2 === 1 ? value + depth : value));
+}
 
 const TRAIL_STROKE = { cap: "round", join: "bevel" } as const;
 
 export class VectorLayer {
+  private readonly land = new Graphics();
+  private readonly relief = new Graphics();
+  private readonly cover = new Graphics();
+  private readonly coast = new Graphics();
   private readonly lines = new Graphics();
   private readonly highlight = new Graphics();
   private drawnAtZoom = 0;
 
-  constructor(private readonly model: MapModel) {}
+  private readonly peaks: Marker[];
+
+  constructor(private readonly model: MapModel) {
+    this.peaks = model.markers.filter((marker) => marker.kind === "PEAK" && marker.elevationM > 0);
+  }
 
   attachTo(scene: Container): void {
-    scene.addChild(this.lines, this.highlight);
+    scene.addChild(this.land, this.relief, this.cover, this.coast, this.lines, this.highlight);
   }
 
   needsRedraw(zoom: number, settled: boolean): boolean {
@@ -46,10 +59,19 @@ export class VectorLayer {
   drawLines(view: LineView): void {
     const pixel = SPACE / view.zoom;
     this.drawnAtZoom = view.zoom;
+    this.land.clear();
+    this.relief.clear();
+    this.cover.clear();
+    this.coast.clear();
     this.lines.clear();
 
-    this.drawGraticule(view.zoomRatio, pixel);
-    this.drawBoundary(pixel);
+    const rings = this.model.boundary.map((ring) => thinPoints(ring, BOUNDARY_THIN_PX * pixel));
+    const depth = LAND_DEPTH_PX * pixel;
+
+    this.drawLand(rings, depth, pixel);
+    drawRelief(this.relief, this.peaks, pixel);
+    this.drawCover(rings, depth);
+    this.drawCoast(rings, pixel);
     if (view.trailsOn) this.drawTrails(pixel, view.isolatedId);
   }
 
@@ -69,42 +91,41 @@ export class VectorLayer {
     this.highlight.stroke({ width: 3 * pixel, color: COLORS.trail, ...TRAIL_STROKE });
   }
 
-  private drawGraticule(zoomRatio: number, pixel: number): void {
-    const step = zoomRatio < 4 ? 1 : zoomRatio < 12 ? 0.5 : 0.1;
-    const west = project(GRATICULE.west, 0).x * SPACE;
-    const east = project(GRATICULE.east, 0).x * SPACE;
-    const south = project(0, GRATICULE.south).y * SPACE;
-    const north = project(0, GRATICULE.north).y * SPACE;
-
-    for (let lon = GRATICULE.west; lon <= GRATICULE.east; lon += step) {
-      const x = project(lon, 0).x * SPACE;
-      this.lines.moveTo(x, north).lineTo(x, south);
-    }
-    for (let lat = GRATICULE.south; lat <= GRATICULE.north; lat += step) {
-      const y = project(0, lat).y * SPACE;
-      this.lines.moveTo(west, y).lineTo(east, y);
+  private drawLand(rings: number[][], depth: number, pixel: number): void {
+    for (const ring of rings) {
+      this.land
+        .poly(lower(ring, depth), true)
+        .fill({ color: COLORS.landSide })
+        .stroke({ width: COAST_WIDTH_PX * pixel, color: COLORS.ink, join: "bevel" });
     }
 
-    this.lines.stroke({ width: pixel, color: COLORS.grid });
+    for (const ring of rings) this.land.poly(ring, true).fill({ color: COLORS.land });
   }
 
-  private drawBoundary(pixel: number): void {
-    const depth = LAND_DEPTH_PX * pixel;
-    const rings = this.model.boundary.map((ring) => thinPoints(ring, BOUNDARY_THIN_PX * pixel));
+  private drawCover(rings: number[][], depth: number): void {
+    const { world } = this.model;
+    const padding = Math.max(world.maxX - world.minX, world.maxY - world.minY) * SPACE * 2;
+
+    this.cover
+      .rect(
+        world.minX * SPACE - padding,
+        world.minY * SPACE - padding,
+        (world.maxX - world.minX) * SPACE + padding * 2,
+        (world.maxY - world.minY) * SPACE + padding * 2,
+      )
+      .fill({ color: COLORS.sea });
 
     for (const ring of rings) {
-      const lowered = ring.map((value, index) => (index % 2 === 1 ? value + depth : value));
-      this.lines
-        .poly(lowered, true)
-        .fill({ color: COLORS.landSide })
-        .stroke({ width: 2.5 * pixel, color: COLORS.ink, join: "bevel" });
+      this.cover.poly(ring, true).cut();
+      this.cover.poly(lower(ring, depth), true).cut();
     }
+  }
 
+  private drawCoast(rings: number[][], pixel: number): void {
     for (const ring of rings) {
-      this.lines
+      this.coast
         .poly(ring, true)
-        .fill({ color: COLORS.land })
-        .stroke({ width: 2.5 * pixel, color: COLORS.ink, join: "bevel" });
+        .stroke({ width: COAST_WIDTH_PX * pixel, color: COLORS.ink, join: "bevel" });
     }
   }
 

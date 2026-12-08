@@ -1,5 +1,6 @@
 import type { GeoFeature, TrekSummary } from "@yompi/shared";
 import { KIND_LABEL, METERS_TO_FEET } from "../constants";
+import { PeakClimb } from "./peak-climb";
 import { PeakFactBox } from "./peak-facts";
 import { TrekLink } from "./trek-link";
 
@@ -44,6 +45,10 @@ export function FeatureCard({ feature, trek, onClose }: FeatureCardProps) {
             ({Math.round(elevationM * METERS_TO_FEET).toLocaleString("en-US")} ft)
           </span>
         </p>
+      )}
+
+      {kind === "PEAK" && elevationM !== null && elevationM > 0 && (
+        <PeakClimb name={name} elevationM={elevationM} />
       )}
 
       {kind === "PEAK" && <PeakFactBox name={name} mapElevationM={elevationM} />}

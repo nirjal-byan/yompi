@@ -20,6 +20,7 @@ import {
   TREK_LABEL_PREFIX,
 } from "./constants";
 import { rectsOverlap } from "./math";
+import { drawPeak, drawTown } from "./sprites";
 import type { CameraPosition, MapLayers, Marker, Rect } from "./types";
 
 export interface MarkerView {
@@ -119,61 +120,6 @@ function featureLabel(marker: Marker): string {
   return marker.name;
 }
 
-function drawPeak(
-  graphics: Graphics,
-  marker: Marker,
-  scale: number,
-  outline: { width: number; color: number; join: "round" },
-): void {
-  const { screenX: x, screenY: y } = marker;
-  const size = marker.radius * scale;
-  const triangle = [
-    x,
-    y - size,
-    x + size * 1.05,
-    y + size * 0.75,
-    x - size * 1.05,
-    y + size * 0.75,
-  ];
-
-  if (isEverest(marker)) {
-    graphics
-      .circle(x, y + size * 0.1, size * 1.35)
-      .fill({ color: COLORS.paper, alpha: 0.9 })
-      .stroke({ width: 2, color: COLORS.peakEverest });
-    graphics
-      .poly(triangle, true)
-      .fill({ color: COLORS.peakEverest })
-      .stroke({ ...outline, width: 2.5 });
-    graphics
-      .poly([x, y - size, x + size * 0.38, y - size * 0.35, x - size * 0.38, y - size * 0.35], true)
-      .fill({ color: COLORS.snow });
-    graphics
-      .star(x, y - size * 1.75, 5, size * 0.55, size * 0.25)
-      .fill({ color: COLORS.peakEverest })
-      .stroke(outline);
-
-    return;
-  }
-
-  if (isGiantPeak(marker)) {
-    graphics
-      .poly(triangle, true)
-      .fill({ color: COLORS.peakGiant })
-      .stroke({ ...outline, width: 2 });
-    graphics
-      .poly([x, y - size, x + size * 0.34, y - size * 0.4, x - size * 0.34, y - size * 0.4], true)
-      .fill({ color: COLORS.snow });
-
-    return;
-  }
-
-  graphics
-    .poly(triangle, true)
-    .fill({ color: isHighPeak(marker) ? COLORS.peakHigh : COLORS.peak })
-    .stroke(outline);
-}
-
 function drawTrekFlag(graphics: Graphics, marker: Marker, scale: number): void {
   const { screenX: x, screenY: y } = marker;
   const base = y - marker.radius * scale;
@@ -221,10 +167,7 @@ function drawMarkerShape(graphics: Graphics, marker: Marker, scale: number): voi
         .stroke(outline);
       break;
     default:
-      graphics
-        .poly([x, y - size, x + size, y, x, y + size, x - size, y], true)
-        .fill({ color: marker.kind === "CITY" ? COLORS.ink : COLORS.accent })
-        .stroke({ width: 1.25, color: COLORS.paper, join: "round" });
+      drawTown(graphics, marker, scale);
   }
 }
 
