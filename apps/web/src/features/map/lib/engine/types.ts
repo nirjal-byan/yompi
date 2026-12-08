@@ -2,7 +2,6 @@ import type { GeoFeature } from "@yompi/shared";
 import type { Bounds } from "../projection";
 
 export interface MapLayers {
-  terrain: boolean;
   peaks: boolean;
   lakes: boolean;
   passes: boolean;

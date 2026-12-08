@@ -6,6 +6,7 @@ import { useMapEngine } from "../hooks/use-map-engine";
 import { BUTTON_ZOOM_FACTOR } from "../lib/engine/constants";
 import { layerCounts } from "../lib/layer-counts";
 import { trekForFeature } from "../lib/trek-anchors";
+import { Compass } from "./compass";
 import { FeatureCard } from "./feature-card";
 import { IntroCard } from "./intro-card";
 import { LayerChips } from "./layer-chips";
@@ -74,16 +75,18 @@ export function ExploreMap({ initialFeatureId = null, treks = [] }: ExploreMapPr
         counts={counts}
       />
 
-      <section className="relative h-[calc(100dvh-380px)] min-h-[460px] overflow-hidden border border-border bg-[#f1ebdc]">
+      <section className="relative h-[calc(100dvh-380px)] min-h-[460px] overflow-hidden border-2 border-foreground bg-[#f1ebdc] shadow-[4px_4px_0_0_var(--foreground)]">
         <div ref={hostRef} className="absolute inset-0" />
 
         {!data && <MapPlaceholder failed={failed} onRetry={retry} />}
 
         {data && (
           <>
-            <p className="pointer-events-none absolute top-3 left-3 bg-surface px-3 py-1.5 font-mono text-[11px] uppercase">
+            <p className="pointer-events-none absolute top-3 left-3 border-2 border-foreground bg-surface px-3 py-1.5 font-mono text-[11px] uppercase">
               Nepal / Adventure map
             </p>
+
+            <Compass />
 
             <ZoomControls
               onZoomIn={() => zoomBy(BUTTON_ZOOM_FACTOR)}
@@ -100,7 +103,7 @@ export function ExploreMap({ initialFeatureId = null, treks = [] }: ExploreMapPr
               {!selected && <IntroCard onStart={() => focusTrails(isAnnapurnaTrail)} />}
             </div>
 
-            <MapAttribution sources={data.sources} showTerrain={layers.terrain} />
+            <MapAttribution sources={data.sources} />
           </>
         )}
       </section>

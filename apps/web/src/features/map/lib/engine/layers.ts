@@ -1,7 +1,6 @@
 import type { MapLayers } from "./types";
 
 export const ALL_LAYERS_ON: MapLayers = {
-  terrain: true,
   peaks: true,
   lakes: true,
   passes: true,
@@ -10,7 +9,7 @@ export const ALL_LAYERS_ON: MapLayers = {
   treks: true,
 };
 
-export type FeatureLayerKey = Exclude<keyof MapLayers, "terrain">;
+export type FeatureLayerKey = keyof MapLayers;
 
 export const FEATURE_LAYER_KEYS: FeatureLayerKey[] = [
   "treks",
@@ -26,12 +25,10 @@ export function areAllFeaturesShown(layers: MapLayers): boolean {
 }
 
 export function showAllFeatures(layers: MapLayers): MapLayers {
-  return { ...layers, ...ALL_LAYERS_ON, terrain: layers.terrain };
+  return { ...layers, ...ALL_LAYERS_ON };
 }
 
 export function toggleLayer(layers: MapLayers, key: keyof MapLayers): MapLayers {
-  if (key === "terrain") return { ...layers, terrain: !layers.terrain };
-
   const onlyThisFeature = FEATURE_LAYER_KEYS.reduce(
     (focused, featureKey) => ({ ...focused, [featureKey]: featureKey === key }),
     { ...layers },

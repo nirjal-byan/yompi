@@ -194,6 +194,10 @@ function drawMarkerShape(graphics: Graphics, marker: Marker, scale: number): voi
   const size = marker.radius * scale;
   const outline = { width: 1.5, color: COLORS.ink, join: "round" } as const;
 
+  graphics
+    .ellipse(x, y + size * 0.85, size * 0.95, size * 0.38)
+    .fill({ color: COLORS.ink, alpha: 0.22 });
+
   switch (marker.kind) {
     case "PEAK":
       drawPeak(graphics, marker, scale, outline);

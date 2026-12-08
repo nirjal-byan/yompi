@@ -2,12 +2,7 @@ import { Application, Container } from "pixi.js";
 import type { GeoFeatureCollection } from "@yompi/shared";
 import { Camera } from "./engine/camera";
 import { ALL_LAYERS_ON } from "./engine/layers";
-import {
-  COLORS,
-  MAX_PIXEL_RATIO,
-  TERRAIN_MARGIN_WORLD_UNITS,
-  TERRAIN_REFRESH_INTERVAL_MS,
-} from "./engine/constants";
+import { COLORS, MAX_PIXEL_RATIO } from "./engine/constants";
 import { MapInput, type MapInputHooks } from "./engine/input";
 import { clamp } from "./engine/math";
 import { MarkerLayer, type MarkerView } from "./engine/marker-layer";
@@ -23,7 +18,6 @@ import type {
 } from "./engine/types";
 import { VectorLayer } from "./engine/vector-layer";
 import { SPACE, emptyBounds, extendBounds } from "./projection";
-import { TerrainLayer } from "./terrain";
 
 export type { MapCallbacks, MapLayers } from "./engine/types";
 
@@ -38,7 +32,6 @@ export class NepalMapEngine {
 
   private model!: MapModel;
   private camera!: Camera;
-  private terrain!: TerrainLayer;
   private vectorLayer!: VectorLayer;
   private markerLayer!: MarkerLayer;
   private input!: MapInput;
@@ -53,12 +46,9 @@ export class NepalMapEngine {
   private destroyed = false;
   private frameRequest = 0;
   private lastFrameTime = 0;
-  private lastTerrainUpdate = 0;
   private needsDraw = true;
   private linesDirty = true;
   private selectionDirty = true;
-  private fadeDirty = true;
-  private terrainDirty = true;
 
   async init(
     host: HTMLElement,
@@ -102,7 +92,6 @@ export class NepalMapEngine {
     cancelAnimationFrame(this.frameRequest);
     this.resizeObserver?.disconnect();
     this.input.destroy();
-    this.terrain.destroy();
     this.ready = false;
     this.app.destroy(true, { children: true });
   }
@@ -114,8 +103,6 @@ export class NepalMapEngine {
     if (selected && !this.isolatedId && !isOnVisibleLayer(selected, layers)) this.select(null);
 
     this.linesDirty = true;
-    this.fadeDirty = true;
-    this.terrainDirty = true;
     this.invalidate();
   }
 
@@ -189,22 +176,9 @@ export class NepalMapEngine {
   }
 
   private buildScene(fontFamily: string): void {
-    const { world } = this.model;
-    const margin = TERRAIN_MARGIN_WORLD_UNITS;
-
-    this.terrain = new TerrainLayer(
-      {
-        minX: world.minX - margin,
-        minY: world.minY - margin,
-        maxX: world.maxX + margin,
-        maxY: world.maxY + margin,
-      },
-      () => this.invalidate(),
-    );
     this.vectorLayer = new VectorLayer(this.model);
     this.markerLayer = new MarkerLayer(this.model.markers, fontFamily);
 
-    this.scene.addChild(this.terrain.container);
     this.vectorLayer.attachTo(this.scene);
     this.app.stage.addChild(this.scene);
     this.markerLayer.attachTo(this.app.stage);
@@ -221,7 +195,6 @@ export class NepalMapEngine {
   private createInputHooks(): MapInputHooks {
     return {
       viewChanged: () => {
-        this.terrainDirty = true;
         this.invalidate();
       },
       tap: (x, y) => this.handleTap(x, y),
@@ -267,7 +240,6 @@ export class NepalMapEngine {
     const { width, height } = this.app.screen;
 
     this.camera.resize(width, height);
-    this.terrainDirty = true;
     this.needsDraw = true;
   }
 
@@ -294,16 +266,13 @@ export class NepalMapEngine {
     if (this.camera.width !== width || this.camera.height !== height) this.measure();
 
     const { easing, changed, moving } = this.camera.step(deltaMs);
-    let needsMoreFrames = moving;
+    const needsMoreFrames = moving;
 
-    const shouldRedraw =
-      changed || this.needsDraw || this.linesDirty || this.selectionDirty || this.terrainDirty;
+    const shouldRedraw = changed || this.needsDraw || this.linesDirty || this.selectionDirty;
     if (shouldRedraw) {
       this.needsDraw = false;
       this.applyCameraToScene();
       this.redrawLines(easing);
-      this.redrawFade();
-      if (this.refreshTerrain(changed, easing)) needsMoreFrames = true;
       this.markerLayer.draw(this.markerView());
       this.app.render();
     }
@@ -327,7 +296,6 @@ export class NepalMapEngine {
     const view = {
       zoom: camera.position.z,
       zoomRatio: camera.zoomRatio,
-      terrainOn: this.layers.terrain,
       trailsOn: this.trailsVisible(),
       selectedId: this.selectedId,
       isolatedId: this.isolatedId,
@@ -337,31 +305,6 @@ export class NepalMapEngine {
     vectorLayer.drawSelection(view);
     this.linesDirty = false;
     this.selectionDirty = false;
-  }
-
-  private redrawFade(): void {
-    if (!this.fadeDirty) return;
-
-    this.vectorLayer.drawFade(this.layers.terrain);
-    this.fadeDirty = false;
-  }
-
-  private refreshTerrain(cameraChanged: boolean, easing: boolean): boolean {
-    if (!cameraChanged && !this.terrainDirty) return false;
-
-    const now = performance.now();
-    const throttled = easing && now - this.lastTerrainUpdate <= TERRAIN_REFRESH_INTERVAL_MS;
-    if (throttled) {
-      this.terrainDirty = true;
-      return true;
-    }
-
-    const { position, width, height } = this.camera;
-    this.terrain.update(position, width, height, this.layers.terrain);
-    this.lastTerrainUpdate = now;
-    this.terrainDirty = false;
-
-    return false;
   }
 
   private markerView(): MarkerView {

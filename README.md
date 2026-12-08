@@ -20,7 +20,7 @@ YOMPI is a full-stack monorepo: Next.js, NestJS, PostgreSQL with PostGIS, and Pi
 
 ## What you can do
 
-- **Explore the map:** terrain, trails, lakes, passes and towns, with the 8,000 m peaks highlighted and a fact box for each. Every trek with data on Yompi carries a magenta flag and a "Trek:" label, and the Treks chip shows only those. Layer chips filter by feature type.
+- **Explore the map:** a game-style board with trails, lakes, passes and towns, with the 8,000 m peaks highlighted and a fact box for each. Every trek with data on Yompi carries a magenta flag and a "Trek:" label, and the Treks chip shows only those. Layer chips filter by feature type.
 - **Pick a trek:** filter by region, price and altitude, preview each one and compare up to three side by side.
 - **Plan it:** a day-by-day itinerary starting from Kathmandu or Pokhara, where you sleep each night, permits, difficulty and a group budget calculator.
 - **Check before you go:** stays and trail condition reports.
@@ -153,8 +153,6 @@ pnpm db:import-trek-data --prune     # also delete rows that are not in the file
 
 Nothing is imported if any row is invalid. The trail card shows each figure with its source and check date, plus a difficulty estimate computed from altitude, duration and high passes, with its working shown.
 
-The map's terrain is not stored in the database. The browser downloads open elevation tiles (SRTM and GMTED2010 data, via the public AWS Terrain Tiles bucket) and shades them into relief with snow caps above the snow line. This means the map needs an internet connection to show terrain, and the visitor's browser contacts that bucket directly.
-
 ## Itineraries, stays and conditions
 
 ```powershell
@@ -235,4 +233,4 @@ pnpm --filter api test:e2e     # API e2e tests (Vitest + supertest)
 
 ## Data and credit
 
-Map data comes from OpenStreetMap contributors (ODbL) and geoBoundaries (CC BY 4.0), with open elevation tiles for terrain. Trek, permit and itinerary figures come from agency guides and official issuers, each linked and dated on the site. Always confirm permits, prices and conditions locally before you travel.
+Map data comes from OpenStreetMap contributors (ODbL) and geoBoundaries (CC BY 4.0). Trek, permit and itinerary figures come from agency guides and official issuers, each linked and dated on the site. Always confirm permits, prices and conditions locally before you travel.

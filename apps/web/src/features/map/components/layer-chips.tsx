@@ -43,34 +43,6 @@ function Count({ value, active }: { value: number | undefined; active: boolean }
   );
 }
 
-function TerrainSwitch({ on, onToggle }: { on: boolean; onToggle: () => void }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={on}
-      onClick={onToggle}
-      className={cn(CHIP_CLASS, "bg-surface hover:bg-surface-muted")}
-    >
-      <span
-        aria-hidden
-        className={cn(
-          "relative h-5 w-9 border-2 border-foreground transition-colors duration-150 motion-reduce:transition-none",
-          on ? "bg-accent" : "bg-surface-muted",
-        )}
-      >
-        <span
-          className={cn(
-            "absolute top-[1px] h-3 w-3 bg-background ring-1 ring-foreground transition-all duration-150 motion-reduce:transition-none",
-            on ? "left-[17px]" : "left-[1px]",
-          )}
-        />
-      </span>
-      Terrain
-    </button>
-  );
-}
-
 export function LayerChips({ layers, counts, showTreks, onToggle, onShowAll }: LayerChipsProps) {
   const showingAll = areAllFeaturesShown(layers);
   const chips = FEATURE_CHIPS.filter(({ key }) => key !== "treks" || showTreks);
@@ -81,9 +53,6 @@ export function LayerChips({ layers, counts, showTreks, onToggle, onShowAll }: L
       role="group"
       aria-label="Map layers"
     >
-      <TerrainSwitch on={layers.terrain} onToggle={() => onToggle("terrain")} />
-      <span className="mx-1 h-6 w-px shrink-0 bg-border-soft" aria-hidden />
-
       <button
         type="button"
         aria-pressed={showingAll}

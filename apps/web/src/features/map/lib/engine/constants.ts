@@ -1,7 +1,8 @@
 export const COLORS = {
   sea: 0xf1ebdc,
-  land: 0xd8e4bf,
-  grid: 0xdcd3bd,
+  land: 0xa9d27f,
+  landSide: 0x6b9a4f,
+  grid: 0xe0d6bb,
   ink: 0x3b2a26,
   paper: 0xfffdf8,
   accent: 0x2f5d3a,
@@ -42,11 +43,10 @@ export const TRAIL_PICK_REACH_PX = 9;
 export const CLICK_SLOP_PX = 5;
 
 export const MAX_PIXEL_RATIO = 1.5;
-export const TERRAIN_MARGIN_WORLD_UNITS = 30;
-export const TERRAIN_REFRESH_INTERVAL_MS = 90;
 
 export const TRAIL_THIN_PX = 2.5;
 export const BOUNDARY_THIN_PX = 1.8;
+export const LAND_DEPTH_PX = 7;
 
 export const LINE_REDRAW_MIN_RATIO = 0.65;
 export const LINE_REDRAW_MAX_RATIO = 1.55;

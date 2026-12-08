@@ -3,6 +3,7 @@ import { SPACE, project } from "../projection";
 import {
   BOUNDARY_THIN_PX,
   COLORS,
+  LAND_DEPTH_PX,
   LINE_REDRAW_MAX_RATIO,
   LINE_REDRAW_MIN_RATIO,
   LINE_REDRAW_SETTLED_TOLERANCE,
@@ -14,7 +15,6 @@ import type { MapModel, TrailModel } from "./types";
 export interface LineView {
   zoom: number;
   zoomRatio: number;
-  terrainOn: boolean;
   trailsOn: boolean;
   selectedId: string | null;
   isolatedId: string | null;
@@ -27,13 +27,12 @@ const TRAIL_STROKE = { cap: "round", join: "bevel" } as const;
 export class VectorLayer {
   private readonly lines = new Graphics();
   private readonly highlight = new Graphics();
-  private readonly fade = new Graphics();
   private drawnAtZoom = 0;
 
   constructor(private readonly model: MapModel) {}
 
   attachTo(scene: Container): void {
-    scene.addChild(this.fade, this.lines, this.highlight);
+    scene.addChild(this.lines, this.highlight);
   }
 
   needsRedraw(zoom: number, settled: boolean): boolean {
@@ -49,8 +48,8 @@ export class VectorLayer {
     this.drawnAtZoom = view.zoom;
     this.lines.clear();
 
-    if (!view.terrainOn) this.drawGraticule(view.zoomRatio, pixel);
-    this.drawBoundary(view.terrainOn, pixel);
+    this.drawGraticule(view.zoomRatio, pixel);
+    this.drawBoundary(pixel);
     if (view.trailsOn) this.drawTrails(pixel, view.isolatedId);
   }
 
@@ -68,34 +67,6 @@ export class VectorLayer {
     this.highlight.stroke({ width: 9 * pixel, color: COLORS.accent, alpha: 0.35, ...TRAIL_STROKE });
     this.traceTrails(this.highlight, paths);
     this.highlight.stroke({ width: 3 * pixel, color: COLORS.trail, ...TRAIL_STROKE });
-  }
-
-  drawFade(terrainOn: boolean): void {
-    const { boundary } = this.model;
-    this.fade.clear();
-    this.fade.visible = terrainOn;
-    if (!terrainOn || boundary.length === 0) return;
-
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-
-    for (const ring of boundary) {
-      for (let i = 0; i < ring.length; i += 2) {
-        minX = Math.min(minX, ring[i]);
-        maxX = Math.max(maxX, ring[i]);
-        minY = Math.min(minY, ring[i + 1]);
-        maxY = Math.max(maxY, ring[i + 1]);
-      }
-    }
-
-    const padding = Math.max(maxX - minX, maxY - minY) * 2;
-    this.fade
-      .rect(minX - padding, minY - padding, maxX - minX + padding * 2, maxY - minY + padding * 2)
-      .fill({ color: COLORS.sea, alpha: 0.6 });
-
-    for (const ring of boundary) this.fade.poly(ring, true).cut();
   }
 
   private drawGraticule(zoomRatio: number, pixel: number): void {
@@ -117,11 +88,23 @@ export class VectorLayer {
     this.lines.stroke({ width: pixel, color: COLORS.grid });
   }
 
-  private drawBoundary(terrainOn: boolean, pixel: number): void {
-    for (const ring of this.model.boundary) {
-      const outline = this.lines.poly(thinPoints(ring, BOUNDARY_THIN_PX * pixel), true);
-      if (!terrainOn) outline.fill({ color: COLORS.land });
-      outline.stroke({ width: (terrainOn ? 2 : 1.75) * pixel, color: COLORS.ink, join: "bevel" });
+  private drawBoundary(pixel: number): void {
+    const depth = LAND_DEPTH_PX * pixel;
+    const rings = this.model.boundary.map((ring) => thinPoints(ring, BOUNDARY_THIN_PX * pixel));
+
+    for (const ring of rings) {
+      const lowered = ring.map((value, index) => (index % 2 === 1 ? value + depth : value));
+      this.lines
+        .poly(lowered, true)
+        .fill({ color: COLORS.landSide })
+        .stroke({ width: 2.5 * pixel, color: COLORS.ink, join: "bevel" });
+    }
+
+    for (const ring of rings) {
+      this.lines
+        .poly(ring, true)
+        .fill({ color: COLORS.land })
+        .stroke({ width: 2.5 * pixel, color: COLORS.ink, join: "bevel" });
     }
   }
 
