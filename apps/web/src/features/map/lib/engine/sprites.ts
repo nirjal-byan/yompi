@@ -86,7 +86,7 @@ export function drawPeak(g: Graphics, marker: Marker, scale: number, outline: Ou
   }
 }
 
-function drawHouse(
+export function drawHouse(
   g: Graphics,
   cx: number,
   baseY: number,

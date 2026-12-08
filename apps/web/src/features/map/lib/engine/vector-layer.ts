@@ -10,7 +10,9 @@ import {
   TRAIL_THIN_PX,
 } from "./constants";
 import { thinPoints } from "./math";
-import { drawRelief } from "./relief";
+import { type RangePeak, buildRange, drawRange } from "./mountains";
+import { drawHighland } from "./relief";
+import { type Village, buildVillages, drawVillages } from "./villages";
 import { type Scenery, buildScenery, drawPonds, drawScenery } from "./scenery";
 import type { MapModel, Marker, TrailModel } from "./types";
 
@@ -42,11 +44,15 @@ export class VectorLayer {
   private readonly peaks: Marker[];
   private readonly lakes: Marker[];
   private readonly scenery: Scenery;
+  private readonly villages: Village[];
+  private readonly range: RangePeak[];
 
   constructor(private readonly model: MapModel) {
     this.peaks = model.markers.filter((marker) => marker.kind === "PEAK" && marker.elevationM > 0);
     this.lakes = model.markers.filter((marker) => marker.kind === "LAKE");
     this.scenery = buildScenery(model.boundary, this.peaks);
+    this.villages = buildVillages(model.boundary, this.peaks);
+    this.range = buildRange(this.peaks);
   }
 
   attachTo(scene: Container): void {
@@ -74,9 +80,11 @@ export class VectorLayer {
     const depth = LAND_DEPTH_PX * pixel;
 
     this.drawLand(rings, depth, pixel);
+    drawHighland(this.relief, this.peaks);
     drawScenery(this.relief, this.scenery, pixel);
+    drawVillages(this.relief, this.villages, pixel);
     drawPonds(this.relief, this.lakes, pixel);
-    drawRelief(this.relief, this.peaks, pixel);
+    drawRange(this.relief, this.range, pixel);
     this.drawCover(rings, depth);
     this.drawCoast(rings, pixel);
     if (view.trailsOn) this.drawTrails(pixel, view.isolatedId);

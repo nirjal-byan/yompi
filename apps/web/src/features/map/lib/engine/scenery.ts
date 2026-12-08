@@ -3,7 +3,7 @@ import { SPACE } from "../projection";
 import { SCENE_UNITS_PER_DEGREE } from "./relief";
 import type { Marker } from "./types";
 
-export type SceneryKind = "pine" | "oak" | "field";
+export type SceneryKind = "pine" | "oak" | "field" | "hill";
 
 export interface SceneryItem {
   x: number;
@@ -19,10 +19,14 @@ const LOWLAND_REACH_DEGREES = 1.8;
 const PINE_SHARE = 0.7;
 const FIELD_SHARE = 0.6;
 const DENSE_FROM_GRID_PX = 28;
+const MOUND_STEPS = 8;
 const MIN_SPRITE_PX = 5;
 const MAX_SPRITE_PX = 17;
 
 const PALETTE = {
+  hill: 0x86bd5e,
+  hillEdge: 0x5f9444,
+  hillLight: 0xa6d676,
   trunk: 0x7a5238,
   pineDark: 0x2f6f3f,
   pineLight: 0x4f9a52,
@@ -36,12 +40,12 @@ const PALETTE = {
   pondShine: 0xffffff,
 };
 
-function seeded(seed: number): number {
+export function seeded(seed: number): number {
   const value = Math.sin(seed * 78.233) * 43758.5453;
   return value - Math.floor(value);
 }
 
-function inRing(x: number, y: number, ring: number[]): boolean {
+export function inRing(x: number, y: number, ring: number[]): boolean {
   let inside = false;
 
   for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
@@ -54,7 +58,7 @@ function inRing(x: number, y: number, ring: number[]): boolean {
   return inside;
 }
 
-function nearestRangeDegrees(x: number, y: number, peaks: Marker[]): number {
+export function nearestRangeDegrees(x: number, y: number, peaks: Marker[]): number {
   let nearest = Infinity;
 
   for (const peak of peaks) {
@@ -69,7 +73,9 @@ function kindAt(distance: number, roll: number): SceneryKind | null {
   if (distance < MOUNTAIN_CLEARANCE_DEGREES) return null;
 
   const lowland = Math.min(1, (distance - MOUNTAIN_CLEARANCE_DEGREES) / LOWLAND_REACH_DEGREES);
-  if (roll < PINE_SHARE * (1 - lowland)) return "pine";
+  const upland = 1 - lowland;
+  if (roll < PINE_SHARE * upland * 0.55) return "pine";
+  if (roll < PINE_SHARE * upland) return "hill";
 
   return roll > 1 - FIELD_SHARE * lowland ? "field" : "oak";
 }
@@ -118,6 +124,15 @@ function scatter(boundary: number[][], peaks: Marker[], gridDegrees: number): Sc
   return items.sort((a, b) => a.y - b.y);
 }
 
+function mound(g: Graphics, cx: number, cy: number, rw: number, rh: number): void {
+  const points: number[] = [];
+  for (let step = 0; step <= MOUND_STEPS; step++) {
+    const angle = Math.PI + (Math.PI * step) / MOUND_STEPS;
+    points.push(cx + Math.cos(angle) * rw, cy + Math.sin(angle) * rh);
+  }
+  g.poly(points, true);
+}
+
 export function drawScenery(g: Graphics, scenery: Scenery, pixel: number): void {
   const gridPx = (GRID_DEGREES * SCENE_UNITS_PER_DEGREE) / pixel;
   const items = gridPx >= DENSE_FROM_GRID_PX ? scenery.fine : scenery.coarse;
@@ -126,6 +141,7 @@ export function drawScenery(g: Graphics, scenery: Scenery, pixel: number): void 
   const fields = of("field");
   const pines = of("pine");
   const oaks = of("oak");
+  const hills = of("hill");
 
   for (const item of fields) {
     const w = size * (1.5 + item.tone * 0.6);
@@ -140,6 +156,13 @@ export function drawScenery(g: Graphics, scenery: Scenery, pixel: number): void 
     }
   }
   g.fill({ color: PALETTE.fieldA });
+
+  for (const item of hills) mound(g, item.x, item.y + size * 0.2, size * 0.95, size * 0.7);
+  g.fill({ color: PALETTE.hill }).stroke({ width: pixel, color: PALETTE.hillEdge });
+
+  for (const item of hills)
+    mound(g, item.x - size * 0.15, item.y + size * 0.05, size * 0.55, size * 0.4);
+  g.fill({ color: PALETTE.hillLight });
 
   for (const item of [...pines, ...oaks]) {
     g.rect(item.x - size * 0.09, item.y, size * 0.18, size * 0.38);
