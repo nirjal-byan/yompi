@@ -11,6 +11,7 @@ import {
 } from "./constants";
 import { thinPoints } from "./math";
 import { drawRelief } from "./relief";
+import { type Scenery, buildScenery, drawPonds, drawScenery } from "./scenery";
 import type { MapModel, Marker, TrailModel } from "./types";
 
 export interface LineView {
@@ -39,9 +40,13 @@ export class VectorLayer {
   private drawnAtZoom = 0;
 
   private readonly peaks: Marker[];
+  private readonly lakes: Marker[];
+  private readonly scenery: Scenery;
 
   constructor(private readonly model: MapModel) {
     this.peaks = model.markers.filter((marker) => marker.kind === "PEAK" && marker.elevationM > 0);
+    this.lakes = model.markers.filter((marker) => marker.kind === "LAKE");
+    this.scenery = buildScenery(model.boundary, this.peaks);
   }
 
   attachTo(scene: Container): void {
@@ -69,6 +74,8 @@ export class VectorLayer {
     const depth = LAND_DEPTH_PX * pixel;
 
     this.drawLand(rings, depth, pixel);
+    drawScenery(this.relief, this.scenery, pixel);
+    drawPonds(this.relief, this.lakes, pixel);
     drawRelief(this.relief, this.peaks, pixel);
     this.drawCover(rings, depth);
     this.drawCoast(rings, pixel);

@@ -2,7 +2,7 @@ import type { Graphics } from "pixi.js";
 import { SPACE, WORLD_SCALE } from "../projection";
 import type { Marker } from "./types";
 
-const SCENE_UNITS_PER_DEGREE = (Math.PI / 180) * WORLD_SCALE * SPACE;
+export const SCENE_UNITS_PER_DEGREE = (Math.PI / 180) * WORLD_SCALE * SPACE;
 const EDGE_PX = 2.5;
 const HILLS_PER_PEAK = 6;
 const SIDES = 7;
