@@ -2,8 +2,9 @@ import type { Graphics } from "pixi.js";
 import { SPACE } from "../projection";
 import { COLORS } from "./constants";
 import { SCENE_UNITS_PER_DEGREE } from "./relief";
-import { HILLS_TOP, inRing, northFraction } from "./scenery";
+import { inRing } from "./scenery";
 import type { Marker } from "./types";
+import { type SceneRect, rectHas } from "./viewport";
 
 export interface RangePeak {
   x: number;
@@ -20,11 +21,11 @@ const MIN_SIZE_PX = 12;
 const SIZE_SPAN_PX = 22;
 const ELEVATION_SPAN_M = 5500;
 const GRID_DEGREES = 0.1;
-const NORTH_GRID_DEGREES = 0.2;
-const NORTH_RANGE_FROM = HILLS_TOP + 0.05;
-const NORTH_SKIP_CHANCE = 0.3;
-const NORTH_BASE_ELEVATION_M = 4900;
-const NORTH_ELEVATION_SPAN_M = 2400;
+const RIDGE_STEP_DEGREES = 0.085;
+const RIDGE_ROWS = [0.7, 0.8, 0.9];
+const RIDGE_SKIP_CHANCE = 0.1;
+const RIDGE_BASE_ELEVATION_M = 4900;
+const RIDGE_ELEVATION_SPAN_M = 2000;
 const MIN_ZOOM_FACTOR = 0.55;
 const MAX_ZOOM_FACTOR = 1.4;
 const ZOOM_FACTOR_DIVISOR_PX = 14;
@@ -76,43 +77,60 @@ export function buildRange(peaks: Marker[]): RangePeak[] {
 }
 
 export function buildNorthernRange(boundary: number[][]): RangePeak[] {
-  const step = NORTH_GRID_DEGREES * SCENE_UNITS_PER_DEGREE;
+  const ring = boundary.reduce(
+    (largest, next) => (next.length > largest.length ? next : largest),
+    [],
+  );
+  const step = RIDGE_STEP_DEGREES * SCENE_UNITS_PER_DEGREE;
   const items: RangePeak[] = [];
+  if (ring.length === 0) return items;
 
-  for (const ring of boundary) {
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-    for (let i = 0; i < ring.length; i += 2) {
-      minX = Math.min(minX, ring[i]);
-      maxX = Math.max(maxX, ring[i]);
-      minY = Math.min(minY, ring[i + 1]);
-      maxY = Math.max(maxY, ring[i + 1]);
-    }
+  let minX = Infinity;
+  let maxX = -Infinity;
+  for (let i = 0; i < ring.length; i += 2) {
+    minX = Math.min(minX, ring[i]);
+    maxX = Math.max(maxX, ring[i]);
+  }
 
-    for (let gx = Math.floor(minX / step); gx <= maxX / step; gx++) {
-      for (let gy = Math.floor(minY / step); gy <= maxY / step; gy++) {
-        const seed = gx * 15485 + gy * 32452;
-        const x = (gx + 0.1 + seeded(seed) * 0.8) * step;
-        const y = (gy + 0.1 + seeded(seed + 1) * 0.8) * step;
-        if (!inRing(x, y, ring)) continue;
+  for (let gx = Math.floor(minX / step); gx <= maxX / step; gx++) {
+    for (const [row, zone] of RIDGE_ROWS.entries()) {
+      const seed = gx * 15485 + row * 32452;
+      const x = (gx + seeded(seed)) * step;
+      const { south, north } = verticalSpan(x, ring);
+      if (south <= north || seeded(seed + 1) < RIDGE_SKIP_CHANCE) continue;
 
-        const zone = northFraction(x, y, ring) + (seeded(seed + 2) - 0.5) * 0.1;
-        if (zone < NORTH_RANGE_FROM || seeded(seed + 3) < NORTH_SKIP_CHANCE) continue;
+      const wobble = (seeded(seed + 2) - 0.5) * 0.05;
+      const y = south - (zone + wobble) * (south - north);
+      if (!inRing(x, y, ring)) continue;
 
-        const height = Math.min(1, (zone - NORTH_RANGE_FROM) / (1 - NORTH_RANGE_FROM));
-        items.push({
-          x,
-          y,
-          elevationM: NORTH_BASE_ELEVATION_M + NORTH_ELEVATION_SPAN_M * height,
-          scale: 0.5 + 0.4 * seeded(seed + 4),
-        });
-      }
+      const height = (zone - RIDGE_ROWS[0]) / (1 - RIDGE_ROWS[0]);
+      items.push({
+        x,
+        y,
+        elevationM:
+          RIDGE_BASE_ELEVATION_M + RIDGE_ELEVATION_SPAN_M * height + seeded(seed + 3) * 500,
+        scale: 0.7 + 0.3 * seeded(seed + 4),
+      });
     }
   }
 
   return items;
+}
+
+function verticalSpan(x: number, ring: number[]): { south: number; north: number } {
+  let south = -Infinity;
+  let north = Infinity;
+
+  for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+    if (ring[j] > x === ring[i] > x) continue;
+
+    const crossing =
+      ring[j + 1] + ((x - ring[j]) * (ring[i + 1] - ring[j + 1])) / (ring[i] - ring[j]);
+    south = Math.max(south, crossing);
+    north = Math.min(north, crossing);
+  }
+
+  return { south, north };
 }
 
 export function zoomFactor(pixel: number): number {
@@ -121,7 +139,15 @@ export function zoomFactor(pixel: number): number {
   return Math.min(MAX_ZOOM_FACTOR, Math.max(MIN_ZOOM_FACTOR, gridPx / ZOOM_FACTOR_DIVISOR_PX));
 }
 
-export function drawRange(g: Graphics, items: RangePeak[], pixel: number): void {
+export function drawRange(
+  g: Graphics,
+  allItems: RangePeak[],
+  pixel: number,
+  area: SceneRect,
+): void {
+  const items = allItems.filter((item) => rectHas(area, item.x, item.y));
+  if (items.length === 0) return;
+
   const factor = zoomFactor(pixel);
   const batches = {
     rockLit: [] as number[][],
@@ -131,6 +157,7 @@ export function drawRange(g: Graphics, items: RangePeak[], pixel: number): void 
     snowLit: [] as number[][],
     snowShade: [] as number[][],
     outline: [] as number[][],
+    ridge: [] as number[][],
   };
 
   for (const item of items) {
@@ -175,6 +202,7 @@ export function drawRange(g: Graphics, items: RangePeak[], pixel: number): void 
     }
 
     batches.outline.push([...left, ...apex, ...shoulder, ...crest, ...right]);
+    batches.ridge.push([...apex, ...lerp(apex, mid, 0.88)]);
   }
 
   const fills: Array<[number[][], number]> = [
@@ -187,6 +215,8 @@ export function drawRange(g: Graphics, items: RangePeak[], pixel: number): void 
   ];
 
   for (const [polys, color] of fills) {
+    if (polys.length === 0) continue;
+
     for (const points of polys) g.poly(points, true);
     g.fill({ color });
   }
@@ -196,4 +226,7 @@ export function drawRange(g: Graphics, items: RangePeak[], pixel: number): void 
     for (let i = 2; i < points.length; i += 2) g.lineTo(points[i], points[i + 1]);
   }
   g.stroke({ width: 1.2 * pixel, color: COLORS.ink, alpha: 0.85, join: "round" });
+
+  for (const points of batches.ridge) g.moveTo(points[0], points[1]).lineTo(points[2], points[3]);
+  g.stroke({ width: pixel, color: COLORS.ink, alpha: 0.35 });
 }

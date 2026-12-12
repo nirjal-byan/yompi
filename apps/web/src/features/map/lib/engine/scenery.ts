@@ -1,6 +1,7 @@
 import type { Graphics } from "pixi.js";
 import { SPACE } from "../projection";
 import { SCENE_UNITS_PER_DEGREE } from "./relief";
+import { type SceneRect, rectHas } from "./viewport";
 import type { Marker } from "./types";
 
 export type SceneryKind = "pine" | "oak" | "field" | "hill";
@@ -15,7 +16,8 @@ export interface SceneryItem {
 const GRID_DEGREES = 0.1;
 const RANGE_MIN_ELEVATION_M = 3000;
 const MOUNTAIN_CLEARANCE_DEGREES = 0.3;
-const COARSE_STEP_DEGREES = 0.15;
+const COARSE_STEP_DEGREES = 0.075;
+const GROVE_SCALE_DEGREES = 0.55;
 export const TERAI_TOP = 0.2;
 export const HILLS_TOP = 0.6;
 const ZONE_JITTER = 0.08;
@@ -89,16 +91,42 @@ export function northFraction(x: number, y: number, ring: number[]): number {
   return south > north ? (south - y) / (south - north) : 0.5;
 }
 
-function kindAt(zone: number, roll: number): SceneryKind | null {
-  if (zone < TERAI_TOP) return roll < 0.5 ? "field" : roll < 0.68 ? "oak" : null;
-  if (zone < HILLS_TOP) {
-    if (roll < 0.34) return "hill";
-    if (roll < 0.58) return "pine";
+function hashCell(ix: number, iy: number): number {
+  return seeded(ix * 127.1 + iy * 311.7);
+}
 
-    return roll < 0.72 ? "oak" : null;
+export function groveNoise(x: number, y: number): number {
+  const scale = GROVE_SCALE_DEGREES * SCENE_UNITS_PER_DEGREE;
+  const sx = x / scale;
+  const sy = y / scale;
+  const ix = Math.floor(sx);
+  const iy = Math.floor(sy);
+  const fx = sx - ix;
+  const fy = sy - iy;
+  const u = fx * fx * (3 - 2 * fx);
+  const v = fy * fy * (3 - 2 * fy);
+  const a = hashCell(ix, iy);
+  const b = hashCell(ix + 1, iy);
+  const c = hashCell(ix, iy + 1);
+  const d = hashCell(ix + 1, iy + 1);
+
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+
+function kindAt(zone: number, roll: number, grove: number): SceneryKind | null {
+  if (zone < TERAI_TOP) {
+    if (grove > 0.45) return roll < 0.8 ? "field" : null;
+
+    return roll < 0.1 ? "oak" : null;
   }
 
-  return zone < HILLS_TOP + 0.1 && roll < 0.14 ? "pine" : null;
+  if (zone < HILLS_TOP) {
+    if (grove > 0.55) return roll < 0.55 ? "pine" : roll < 0.8 ? "oak" : roll < 0.9 ? "hill" : null;
+
+    return grove > 0.38 && roll < 0.3 ? "hill" : null;
+  }
+
+  return zone < HILLS_TOP + 0.1 && grove > 0.55 && roll < 0.45 ? "pine" : null;
 }
 
 export interface Scenery {
@@ -139,7 +167,7 @@ function scatter(boundary: number[][], peaks: Marker[], gridDegrees: number): Sc
         if (nearestRangeDegrees(x, y, peaks) < MOUNTAIN_CLEARANCE_DEGREES) continue;
 
         const zone = northFraction(x, y, ring) + (seeded(seed + 4) - 0.5) * ZONE_JITTER;
-        const kind = kindAt(zone, seeded(seed + 2));
+        const kind = kindAt(zone, seeded(seed + 2), groveNoise(x, y));
         if (kind) items.push({ x, y, kind, tone: seeded(seed + 3) });
       }
     }
@@ -157,9 +185,13 @@ function mound(g: Graphics, cx: number, cy: number, rw: number, rh: number): voi
   g.poly(points, true);
 }
 
-export function drawScenery(g: Graphics, scenery: Scenery, pixel: number): void {
+export function drawScenery(g: Graphics, scenery: Scenery, pixel: number, area: SceneRect): void {
   const gridPx = (GRID_DEGREES * SCENE_UNITS_PER_DEGREE) / pixel;
-  const items = gridPx >= DENSE_FROM_GRID_PX ? scenery.fine : scenery.coarse;
+  const items = (gridPx >= DENSE_FROM_GRID_PX ? scenery.fine : scenery.coarse).filter((item) =>
+    rectHas(area, item.x, item.y),
+  );
+  if (items.length === 0) return;
+
   const size = Math.min(MAX_SPRITE_PX, Math.max(MIN_SPRITE_PX, gridPx * 0.85)) * pixel;
   const of = (kind: SceneryKind) => items.filter((item) => item.kind === kind);
   const fields = of("field");
@@ -171,7 +203,8 @@ export function drawScenery(g: Graphics, scenery: Scenery, pixel: number): void 
     const w = size * (1.5 + item.tone * 0.6);
     g.rect(item.x - w / 2, item.y - size * 0.4, w, size * 0.8);
   }
-  g.fill({ color: PALETTE.fieldB }).stroke({ width: pixel, color: PALETTE.fieldEdge });
+  if (fields.length > 0)
+    g.fill({ color: PALETTE.fieldB }).stroke({ width: pixel, color: PALETTE.fieldEdge });
 
   for (const item of fields) {
     const w = size * (1.5 + item.tone * 0.6);
@@ -179,19 +212,20 @@ export function drawScenery(g: Graphics, scenery: Scenery, pixel: number): void 
       g.rect(item.x - w / 2, item.y - size * 0.4 + row * size * 0.27, w, size * 0.27);
     }
   }
-  g.fill({ color: PALETTE.fieldA });
+  if (fields.length > 0) g.fill({ color: PALETTE.fieldA });
 
   for (const item of hills) mound(g, item.x, item.y + size * 0.2, size * 0.95, size * 0.7);
-  g.fill({ color: PALETTE.hill }).stroke({ width: pixel, color: PALETTE.hillEdge });
+  if (hills.length > 0)
+    g.fill({ color: PALETTE.hill }).stroke({ width: pixel, color: PALETTE.hillEdge });
 
   for (const item of hills)
     mound(g, item.x - size * 0.15, item.y + size * 0.05, size * 0.55, size * 0.4);
-  g.fill({ color: PALETTE.hillLight });
+  if (hills.length > 0) g.fill({ color: PALETTE.hillLight });
 
   for (const item of [...pines, ...oaks]) {
     g.rect(item.x - size * 0.09, item.y, size * 0.18, size * 0.38);
   }
-  g.fill({ color: PALETTE.trunk });
+  if (pines.length + oaks.length > 0) g.fill({ color: PALETTE.trunk });
 
   for (const item of pines) {
     g.poly(
@@ -206,7 +240,7 @@ export function drawScenery(g: Graphics, scenery: Scenery, pixel: number): void 
       true,
     );
   }
-  g.fill({ color: PALETTE.pineDark });
+  if (pines.length > 0) g.fill({ color: PALETTE.pineDark });
 
   for (const item of pines) {
     g.poly(
@@ -221,25 +255,28 @@ export function drawScenery(g: Graphics, scenery: Scenery, pixel: number): void 
       true,
     );
   }
-  g.fill({ color: PALETTE.pineLight });
+  if (pines.length > 0) g.fill({ color: PALETTE.pineLight });
 
   for (const item of oaks) g.circle(item.x, item.y - size * 0.25, size * 0.42);
-  g.fill({ color: PALETTE.oakDark });
+  if (oaks.length > 0) g.fill({ color: PALETTE.oakDark });
 
   for (const item of oaks) g.circle(item.x - size * 0.12, item.y - size * 0.37, size * 0.24);
-  g.fill({ color: PALETTE.oakLight });
+  if (oaks.length > 0) g.fill({ color: PALETTE.oakLight });
 }
 
-export function drawPonds(g: Graphics, lakes: Marker[], pixel: number): void {
+export function drawPonds(g: Graphics, allLakes: Marker[], pixel: number, area: SceneRect): void {
+  const lakes = allLakes.filter((lake) => rectHas(area, lake.x * SPACE, lake.y * SPACE));
+  if (lakes.length === 0) return;
+
   const radius = 0.05 * SCENE_UNITS_PER_DEGREE;
   const edge = 2 * pixel;
 
   for (const lake of lakes)
     g.ellipse(lake.x * SPACE, lake.y * SPACE, radius + edge, radius * 0.7 + edge);
-  g.fill({ color: PALETTE.pondEdge });
+  if (lakes.length > 0) g.fill({ color: PALETTE.pondEdge });
 
   for (const lake of lakes) g.ellipse(lake.x * SPACE, lake.y * SPACE, radius, radius * 0.7);
-  g.fill({ color: PALETTE.pond });
+  if (lakes.length > 0) g.fill({ color: PALETTE.pond });
 
   for (const lake of lakes) {
     g.ellipse(
@@ -249,5 +286,5 @@ export function drawPonds(g: Graphics, lakes: Marker[], pixel: number): void {
       radius * 0.12,
     );
   }
-  g.fill({ color: PALETTE.pondShine, alpha: 0.7 });
+  if (lakes.length > 0) g.fill({ color: PALETTE.pondShine, alpha: 0.7 });
 }

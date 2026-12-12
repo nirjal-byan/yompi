@@ -17,6 +17,7 @@ import type {
   TrekTag,
 } from "./engine/types";
 import { VectorLayer } from "./engine/vector-layer";
+import type { SceneRect } from "./engine/viewport";
 import { SPACE, emptyBounds, extendBounds } from "./projection";
 
 export type { MapCallbacks, MapLayers } from "./engine/types";
@@ -290,10 +291,12 @@ export class NepalMapEngine {
 
   private redrawLines(easing: boolean): void {
     const { camera, vectorLayer } = this;
-    const full = this.linesDirty || vectorLayer.needsRedraw(camera.position.z, !easing);
+    const viewport = this.sceneViewport();
+    const full = this.linesDirty || vectorLayer.needsRedraw(camera.position.z, !easing, viewport);
     if (!full && !this.selectionDirty) return;
 
     const view = {
+      viewport,
       zoom: camera.position.z,
       zoomRatio: camera.zoomRatio,
       trailsOn: this.trailsVisible(),
@@ -306,6 +309,19 @@ export class NepalMapEngine {
     vectorLayer.drawSelection(view);
     this.linesDirty = false;
     this.selectionDirty = false;
+  }
+
+  private sceneViewport(): SceneRect {
+    const { x, y, z } = this.camera.position;
+    const halfWidth = ((this.camera.width / 2) * SPACE) / z;
+    const halfHeight = ((this.camera.height / 2) * SPACE) / z;
+
+    return {
+      minX: x * SPACE - halfWidth,
+      maxX: x * SPACE + halfWidth,
+      minY: y * SPACE - halfHeight,
+      maxY: y * SPACE + halfHeight,
+    };
   }
 
   private markerView(): MarkerView {

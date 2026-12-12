@@ -13,6 +13,7 @@ import {
 import { thinPoints } from "./math";
 import { type RangePeak, buildNorthernRange, buildRange, drawRange } from "./mountains";
 import { drawHighland } from "./relief";
+import { type SceneRect, expandRect, rectContains } from "./viewport";
 import { type Village, buildVillages, drawVillages } from "./villages";
 import { type Scenery, buildScenery, drawPonds, drawScenery } from "./scenery";
 import type { MapModel, Marker, TrailModel } from "./types";
@@ -24,9 +25,11 @@ export interface LineView {
   selectedId: string | null;
   isolatedId: string | null;
   riversOn: boolean;
+  viewport: SceneRect;
 }
 
 const COAST_WIDTH_PX = 2.5;
+const DRAWN_AREA_MARGIN = 0.75;
 
 function lower(ring: number[], depth: number): number[] {
   return ring.map((value, index) => (index % 2 === 1 ? value + depth : value));
@@ -42,6 +45,7 @@ export class VectorLayer {
   private readonly lines = new Graphics();
   private readonly highlight = new Graphics();
   private drawnAtZoom = 0;
+  private drawnRect: SceneRect | null = null;
 
   private readonly peaks: Marker[];
   private readonly lakes: Marker[];
@@ -63,17 +67,21 @@ export class VectorLayer {
     scene.addChild(this.land, this.relief, this.cover, this.coast, this.lines, this.highlight);
   }
 
-  needsRedraw(zoom: number, settled: boolean): boolean {
+  needsRedraw(zoom: number, settled: boolean, viewport: SceneRect): boolean {
     const ratio = this.drawnAtZoom > 0 ? zoom / this.drawnAtZoom : 0;
     const driftedTooFar = ratio < LINE_REDRAW_MIN_RATIO || ratio > LINE_REDRAW_MAX_RATIO;
     const settledOffScale = settled && Math.abs(ratio - 1) > LINE_REDRAW_SETTLED_TOLERANCE;
 
-    return driftedTooFar || settledOffScale;
+    const leftDrawnArea = !this.drawnRect || !rectContains(this.drawnRect, viewport);
+
+    return driftedTooFar || settledOffScale || leftDrawnArea;
   }
 
   drawLines(view: LineView): void {
     const pixel = SPACE / view.zoom;
     this.drawnAtZoom = view.zoom;
+    const area = expandRect(view.viewport, DRAWN_AREA_MARGIN);
+    this.drawnRect = area;
     this.land.clear();
     this.relief.clear();
     this.cover.clear();
@@ -85,11 +93,11 @@ export class VectorLayer {
 
     this.drawLand(rings, depth, pixel);
     drawHighland(this.relief, this.peaks);
-    drawScenery(this.relief, this.scenery, pixel);
+    drawScenery(this.relief, this.scenery, pixel, area);
     if (view.riversOn) this.drawRivers(pixel);
-    drawVillages(this.relief, this.villages, pixel);
-    drawPonds(this.relief, this.lakes, pixel);
-    drawRange(this.relief, this.range, pixel);
+    drawVillages(this.relief, this.villages, pixel, area);
+    drawPonds(this.relief, this.lakes, pixel, area);
+    drawRange(this.relief, this.range, pixel, area);
     this.drawCover(rings, depth);
     this.drawCoast(rings, pixel);
     if (view.trailsOn) this.drawTrails(pixel, view.isolatedId);
