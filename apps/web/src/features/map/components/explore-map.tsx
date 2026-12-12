@@ -46,16 +46,16 @@ export function ExploreMap({ initialFeatureId = null, treks = [] }: ExploreMapPr
   const counts = useMemo(() => (data ? layerCounts(data.features, treks) : {}), [data, treks]);
 
   return (
-    <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-5 px-6 py-6">
-      <div className="flex flex-wrap items-end justify-between gap-6">
+    <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-4 px-6 py-4 sm:gap-5 sm:py-6">
+      <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-6">
         <div className="flex flex-col gap-2">
-          <p className="font-mono text-[11px] tracking-wide text-accent uppercase">
+          <p className="hidden font-mono text-[11px] tracking-wide text-accent uppercase sm:block">
             The Himalayas are calling
           </p>
-          <h1 className="font-display text-4xl font-semibold sm:text-5xl">
+          <h1 className="font-display text-3xl font-semibold sm:text-5xl">
             Big mountains. Little hops.
           </h1>
-          <p className="text-muted">
+          <p className="hidden text-muted sm:block">
             Explore Nepal like a game. Plan your trek for the real world.
           </p>
         </div>
