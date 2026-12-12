@@ -4,7 +4,7 @@ import { SCENE_UNITS_PER_DEGREE } from "./relief";
 import { type SceneRect, rectHas } from "./viewport";
 import type { Marker } from "./types";
 
-export type SceneryKind = "pine" | "oak" | "field" | "hill";
+export type SceneryKind = "pine" | "oak" | "field" | "hill" | "drift";
 
 export interface SceneryItem {
   x: number;
@@ -20,6 +20,7 @@ const COARSE_STEP_DEGREES = 0.075;
 const GROVE_SCALE_DEGREES = 0.55;
 export const TERAI_TOP = 0.2;
 export const HILLS_TOP = 0.6;
+export const SNOW_LINE_ZONE = 0.68;
 const ZONE_JITTER = 0.08;
 const DENSE_FROM_GRID_PX = 28;
 const MOUND_STEPS = 8;
@@ -27,9 +28,12 @@ const MIN_SPRITE_PX = 5;
 const MAX_SPRITE_PX = 22;
 
 const PALETTE = {
-  hill: 0x86bd5e,
-  hillEdge: 0x5f9444,
-  hillLight: 0xa6d676,
+  hill: 0x7fb457,
+  hillEdge: 0x558c3b,
+  hillLight: 0xa3d173,
+  drift: 0xe4eef7,
+  driftEdge: 0xb2c8dc,
+  driftLight: 0xffffff,
   trunk: 0x7a5238,
   pineDark: 0x2f6f3f,
   pineLight: 0x4f9a52,
@@ -121,12 +125,15 @@ function kindAt(zone: number, roll: number, grove: number): SceneryKind | null {
   }
 
   if (zone < HILLS_TOP) {
-    if (grove > 0.55) return roll < 0.55 ? "pine" : roll < 0.8 ? "oak" : roll < 0.9 ? "hill" : null;
+    if (grove > 0.55) return roll < 0.4 ? "pine" : roll < 0.55 ? "oak" : roll < 0.9 ? "hill" : null;
 
-    return grove > 0.38 && roll < 0.3 ? "hill" : null;
+    return roll < 0.55 ? "hill" : null;
   }
 
-  return zone < HILLS_TOP + 0.1 && grove > 0.55 && roll < 0.45 ? "pine" : null;
+  if (zone < SNOW_LINE_ZONE)
+    return grove > 0.55 && roll < 0.4 ? "pine" : roll < 0.3 ? "hill" : null;
+
+  return roll < 0.35 ? "drift" : null;
 }
 
 export interface Scenery {
@@ -198,6 +205,7 @@ export function drawScenery(g: Graphics, scenery: Scenery, pixel: number, area: 
   const pines = of("pine");
   const oaks = of("oak");
   const hills = of("hill");
+  const drifts = of("drift");
 
   for (const item of fields) {
     const w = size * (1.5 + item.tone * 0.6);
@@ -213,6 +221,14 @@ export function drawScenery(g: Graphics, scenery: Scenery, pixel: number, area: 
     }
   }
   if (fields.length > 0) g.fill({ color: PALETTE.fieldA });
+
+  for (const item of drifts) mound(g, item.x, item.y + size * 0.2, size * 1.1, size * 0.5);
+  if (drifts.length > 0)
+    g.fill({ color: PALETTE.drift }).stroke({ width: pixel, color: PALETTE.driftEdge });
+
+  for (const item of drifts)
+    mound(g, item.x - size * 0.2, item.y + size * 0.05, size * 0.6, size * 0.25);
+  if (drifts.length > 0) g.fill({ color: PALETTE.driftLight });
 
   for (const item of hills) mound(g, item.x, item.y + size * 0.2, size * 0.95, size * 0.7);
   if (hills.length > 0)

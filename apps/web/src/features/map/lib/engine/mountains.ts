@@ -117,7 +117,7 @@ export function buildNorthernRange(boundary: number[][]): RangePeak[] {
   return items;
 }
 
-function verticalSpan(x: number, ring: number[]): { south: number; north: number } {
+export function verticalSpan(x: number, ring: number[]): { south: number; north: number } {
   let south = -Infinity;
   let north = Infinity;
 

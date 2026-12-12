@@ -12,7 +12,7 @@ import {
 } from "./constants";
 import { thinPoints } from "./math";
 import { type RangePeak, buildNorthernRange, buildRange, drawRange } from "./mountains";
-import { drawHighland } from "./relief";
+import { type Ground, buildGround, drawGround } from "./ground";
 import { type SceneRect, expandRect, rectContains } from "./viewport";
 import { type Village, buildVillages, drawVillages } from "./villages";
 import { type Scenery, buildScenery, drawPonds, drawScenery } from "./scenery";
@@ -50,6 +50,7 @@ export class VectorLayer {
   private readonly peaks: Marker[];
   private readonly lakes: Marker[];
   private readonly scenery: Scenery;
+  private readonly ground: Ground;
   private readonly villages: Village[];
   private readonly range: RangePeak[];
 
@@ -57,6 +58,7 @@ export class VectorLayer {
     this.peaks = model.markers.filter((marker) => marker.kind === "PEAK" && marker.elevationM > 0);
     this.lakes = model.markers.filter((marker) => marker.kind === "LAKE");
     this.scenery = buildScenery(model.boundary, this.peaks);
+    this.ground = buildGround(model.boundary);
     this.villages = buildVillages(model.boundary, this.peaks);
     this.range = [...buildRange(this.peaks), ...buildNorthernRange(model.boundary)].sort(
       (a, b) => a.y - b.y,
@@ -92,7 +94,7 @@ export class VectorLayer {
     const depth = LAND_DEPTH_PX * pixel;
 
     this.drawLand(rings, depth, pixel);
-    drawHighland(this.relief, this.peaks);
+    drawGround(this.relief, this.ground, pixel);
     drawScenery(this.relief, this.scenery, pixel, area);
     if (view.riversOn) this.drawRivers(pixel);
     drawVillages(this.relief, this.villages, pixel, area);

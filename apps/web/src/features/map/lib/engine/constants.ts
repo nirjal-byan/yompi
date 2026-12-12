@@ -1,6 +1,6 @@
 export const COLORS = {
   sea: 0xf1ebdc,
-  land: 0xa9d27f,
+  land: 0xb4dc88,
   landSide: 0x6b9a4f,
   grid: 0xe0d6bb,
   ink: 0x3b2a26,
