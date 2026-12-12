@@ -10,6 +10,7 @@ const FEATURE_CHIPS: Array<{ key: FeatureLayerKey; label: string }> = [
   { key: "lakes", label: "Lakes" },
   { key: "passes", label: "Passes" },
   { key: "trails", label: "Trails" },
+  { key: "rivers", label: "Rivers" },
   { key: "places", label: "Cities & gateways" },
 ];
 

@@ -8,6 +8,7 @@ export const KIND_LABEL: Record<GeoFeatureKind, string> = {
   TRAIL: "Trail",
   LAKE: "Lake",
   PASS: "Pass",
+  RIVER: "River",
 };
 
 export const METERS_TO_FEET = 3.28084;

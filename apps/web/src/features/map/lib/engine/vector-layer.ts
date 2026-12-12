@@ -2,6 +2,7 @@ import { Container, Graphics } from "pixi.js";
 import { SPACE } from "../projection";
 import {
   BOUNDARY_THIN_PX,
+  RIVER_THIN_PX,
   COLORS,
   LAND_DEPTH_PX,
   LINE_REDRAW_MAX_RATIO,
@@ -22,6 +23,7 @@ export interface LineView {
   trailsOn: boolean;
   selectedId: string | null;
   isolatedId: string | null;
+  riversOn: boolean;
 }
 
 const COAST_WIDTH_PX = 2.5;
@@ -82,6 +84,7 @@ export class VectorLayer {
     this.drawLand(rings, depth, pixel);
     drawHighland(this.relief, this.peaks);
     drawScenery(this.relief, this.scenery, pixel);
+    if (view.riversOn) this.drawRivers(pixel);
     drawVillages(this.relief, this.villages, pixel);
     drawPonds(this.relief, this.lakes, pixel);
     drawRange(this.relief, this.range, pixel);
@@ -104,6 +107,15 @@ export class VectorLayer {
     this.highlight.stroke({ width: 9 * pixel, color: COLORS.accent, alpha: 0.35, ...TRAIL_STROKE });
     this.traceTrails(this.highlight, paths);
     this.highlight.stroke({ width: 3 * pixel, color: COLORS.trail, ...TRAIL_STROKE });
+  }
+
+  private drawRivers(pixel: number): void {
+    const paths = this.model.rivers.map((points) => thinPoints(points, RIVER_THIN_PX * pixel));
+
+    this.traceTrails(this.relief, paths);
+    this.relief.stroke({ width: 5 * pixel, color: COLORS.riverEdge, ...TRAIL_STROKE });
+    this.traceTrails(this.relief, paths);
+    this.relief.stroke({ width: 3 * pixel, color: COLORS.river, ...TRAIL_STROKE });
   }
 
   private drawLand(rings: number[][], depth: number, pixel: number): void {

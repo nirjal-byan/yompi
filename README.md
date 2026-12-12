@@ -20,7 +20,7 @@ YOMPI is a full-stack monorepo: Next.js, NestJS, PostgreSQL with PostGIS, and Pi
 
 ## What you can do
 
-- **Explore the map:** a game-style board with trails, lakes, passes and towns, with the 8,000 m peaks highlighted and a fact box for each. Every trek with data on Yompi carries a magenta flag and a "Trek:" label, and the Treks chip shows only those. Layer chips filter by feature type.
+- **Explore the map:** a game-style board with trails, lakes, passes and towns, with the 8,000 m peaks highlighted and a fact box for each. Every trek with data on Yompi carries a magenta flag and a "Trek:" label, and the Treks chip shows only those. Layer chips filter by feature type, including rivers.
 - **Pick a trek:** filter by region, price and altitude, preview each one and compare up to three side by side.
 - **Plan it:** a day-by-day itinerary starting from Kathmandu or Pokhara, where you sleep each night, permits, difficulty and a group budget calculator.
 - **Check before you go:** stays and trail condition reports.
@@ -125,7 +125,7 @@ The Explore map draws real geography from the database. After the migrations are
 pnpm db:import-geo
 ```
 
-This downloads the Nepal boundary (geoBoundaries, CC BY 4.0) and a curated set of trekking peaks, lakes, passes, cities, gateways and trails (OpenStreetMap, ODbL), and stores them with their source and licence. The lists of names live at the top of `packages/database/scripts/import-geo.mjs`; only coordinates, heights and geometry come from the data. Anything OpenStreetMap does not have is reported rather than invented. To re-import just some sections, set `GEO_ONLY`, e.g. `GEO_ONLY=lakes,passes pnpm db:import-geo`. It can take a few minutes because the public Overpass server is rate limited, and it is safe to re-run. Credit to these sources is shown on the map.
+This downloads the Nepal boundary (geoBoundaries, CC BY 4.0) and a curated set of trekking peaks, lakes, passes, cities, gateways, trails and 13 major rivers (OpenStreetMap, ODbL, rivers simplified to about 300 m), and stores them with their source and licence. The lists of names live at the top of `packages/database/scripts/import-geo.mjs`; only coordinates, heights and geometry come from the data. Anything OpenStreetMap does not have is reported rather than invented. To re-import just some sections, set `GEO_ONLY`, e.g. `GEO_ONLY=lakes,passes pnpm db:import-geo`. It can take a few minutes because the public Overpass server is rate limited, and it is safe to re-run. Credit to these sources is shown on the map.
 
 After importing, compute the trail elevation profiles (highest point, ascent and descent, and the chart data):
 

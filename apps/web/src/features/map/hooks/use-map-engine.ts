@@ -77,7 +77,10 @@ export function useMapEngine(initialFeatureId: string | null = null, treks: Trek
 
   const searchableFeatures = useMemo(
     () =>
-      (data?.features ?? []).filter((feature) => feature.properties.kind !== "COUNTRY_BOUNDARY"),
+      (data?.features ?? []).filter(
+        (feature) =>
+          feature.properties.kind !== "COUNTRY_BOUNDARY" && feature.properties.kind !== "RIVER",
+      ),
     [data],
   );
 

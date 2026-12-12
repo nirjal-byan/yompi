@@ -299,6 +299,7 @@ export class NepalMapEngine {
       trailsOn: this.trailsVisible(),
       selectedId: this.selectedId,
       isolatedId: this.isolatedId,
+      riversOn: this.layers.rivers && !this.isolatedId,
     };
 
     if (full) vectorLayer.drawLines(view);

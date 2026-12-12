@@ -9,6 +9,7 @@ export const GeoFeatureKindSchema = z.enum([
   "TRAIL",
   "LAKE",
   "PASS",
+  "RIVER",
 ]);
 export type GeoFeatureKind = z.infer<typeof GeoFeatureKindSchema>;
 

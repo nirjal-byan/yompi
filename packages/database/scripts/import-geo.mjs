@@ -121,6 +121,24 @@ const GATEWAY_NAMES = [
 
 const TRAIL_RELATION_IDS = [1187310, 17548991, 1328173, 1269089, 11077478];
 
+const RIVERS = [
+  [7909843, "Karnali"],
+  [17846027, "Humla Karnali"],
+  [4839533, "Kali Gandaki"],
+  [4839382, "Narayani"],
+  [4839538, "Trishuli"],
+  [4839535, "Marsyangdi"],
+  [15284545, "Budhi Gandaki"],
+  [4815251, "Bagmati"],
+  [13569530, "Sun Koshi"],
+  [5162740, "Dudh Koshi"],
+  [7096003, "Arun"],
+  [5702599, "Koshi"],
+  [4597437, "Seti"],
+];
+
+const RIVER_SIMPLIFY_DEGREES = 0.003;
+
 const keptRefs = new Map();
 
 async function upsertSource(source) {
@@ -399,11 +417,66 @@ async function importTrails(sourceId) {
   }
 }
 
+function simplifyLine(points, tolerance) {
+  if (points.length < 3) return points;
+
+  const [x1, y1] = points[0];
+  const [x2, y2] = points[points.length - 1];
+  const span = Math.hypot(x2 - x1, y2 - y1) || 1e-12;
+  let farthest = 0;
+  let index = 0;
+
+  for (let i = 1; i < points.length - 1; i++) {
+    const [x, y] = points[i];
+    const distance = Math.abs((y2 - y1) * x - (x2 - x1) * y + x2 * y1 - y2 * x1) / span;
+    if (distance > farthest) {
+      farthest = distance;
+      index = i;
+    }
+  }
+
+  if (farthest <= tolerance) return [points[0], points[points.length - 1]];
+
+  return [
+    ...simplifyLine(points.slice(0, index + 1), tolerance).slice(0, -1),
+    ...simplifyLine(points.slice(index), tolerance),
+  ];
+}
+
+async function importRivers(sourceId) {
+  let found = 0;
+
+  for (const [id, displayName] of RIVERS) {
+    const [rel] = await overpass(`[out:json][timeout:180];relation(${id});out geom;`);
+    const lines = (rel?.members ?? [])
+      .filter((m) => m.type === "way" && m.geometry?.length > 1)
+      .map((m) => simplifyLine(m.geometry.map((p) => [p.lon, p.lat]), RIVER_SIMPLIFY_DEGREES))
+      .filter((line) => line.length > 1);
+    if (lines.length === 0) {
+      console.log(`river    : SKIPPED ${displayName} (no way geometry; relation/${id})`);
+      continue;
+    }
+
+    found += 1;
+    await upsertFeature({
+      kind: "RIVER",
+      name: displayName,
+      nameLocal: rel.tags["name:ne"] ?? null,
+      properties: { osmName: rel.tags.name ?? null, computedKm: Math.round(lineLengthKm(lines)) },
+      geometry: { type: "MultiLineString", coordinates: lines },
+      sourceId,
+      sourceRef: `relation/${id}`,
+    });
+  }
+  console.log(`rivers   : ${found} of ${RIVERS.length}`);
+}
+
 try {
   if (want("boundary")) await importBoundary();
   const osmId = await upsertSource(SOURCES.osm);
   await importPlaces(osmId);
   if (want("trails")) await importTrails(osmId);
+  if (want("rivers")) await importRivers(osmId);
   await pruneStale(osmId);
   console.log("done");
 } finally {

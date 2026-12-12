@@ -6,7 +6,7 @@ import { PrismaService } from "../../infrastructure/database/prisma.service.js";
 type Geometry = GeoFeature["geometry"];
 
 const SIMPLIFY_TOLERANCE = 0.0001;
-const SIMPLIFIED_KINDS: GeoFeatureKind[] = ["TRAIL", "COUNTRY_BOUNDARY"];
+const SIMPLIFIED_KINDS: GeoFeatureKind[] = ["TRAIL", "COUNTRY_BOUNDARY", "RIVER"];
 const NEARBY_KINDS: GeoFeatureKind[] = ["PASS", "GATEWAY", "LAKE", "PEAK"];
 const PEAK_RADIUS_METRES = 8000;
 const DEFAULT_RADIUS_METRES = 3000;

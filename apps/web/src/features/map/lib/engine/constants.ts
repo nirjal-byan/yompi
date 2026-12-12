@@ -13,6 +13,8 @@ export const COLORS = {
   peakEverest: 0xffd34e,
   snow: 0xffffff,
   lake: 0x4f9fc6,
+  river: 0x78bfe0,
+  riverEdge: 0x3f86a8,
   trek: 0xe0457b,
 };
 
@@ -46,6 +48,7 @@ export const MAX_PIXEL_RATIO = 1.5;
 
 export const TRAIL_THIN_PX = 2.5;
 export const BOUNDARY_THIN_PX = 1.8;
+export const RIVER_THIN_PX = 2;
 export const LAND_DEPTH_PX = 7;
 
 export const LINE_REDRAW_MIN_RATIO = 0.65;

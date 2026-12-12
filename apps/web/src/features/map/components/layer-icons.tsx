@@ -1,6 +1,7 @@
 import { COLORS } from "../lib/engine/constants";
 
-export type LayerIconKey = "all" | "treks" | "peaks" | "lakes" | "passes" | "trails" | "places";
+export type LayerIconKey =
+  "all" | "treks" | "peaks" | "lakes" | "passes" | "trails" | "places" | "rivers";
 
 const css = (color: number) => `#${color.toString(16).padStart(6, "0")}`;
 const INK = css(COLORS.ink);
@@ -30,6 +31,15 @@ const ICONS: Record<LayerIconKey, React.ReactNode> = {
   ),
   passes: <path d="M3 4.5h14L10 16.5z" fill={css(COLORS.paper)} {...OUTLINE} />,
   trails: <rect x="4" y="4" width="12" height="12" fill={css(COLORS.trail)} {...OUTLINE} />,
+  rivers: (
+    <path
+      d="M3 6c4-3 5 3 8 1s3 4 6 2M3 13c4-3 5 3 8 1s3 4 6 2"
+      fill="none"
+      stroke={css(COLORS.riverEdge)}
+      strokeWidth="2.5"
+      strokeLinecap="round"
+    />
+  ),
   places: (
     <path
       d="M10 2.5l7.5 7.5-7.5 7.5L2.5 10z"

@@ -109,6 +109,7 @@ function buildPlaceMarker(feature: GeoFeature): Marker {
 export function buildMapModel(data: GeoFeatureCollection): MapModel {
   const world = emptyBounds();
   const boundary: number[][] = [];
+  const rivers: number[][] = [];
   const trails: TrailModel[] = [];
   const markers: Marker[] = [];
 
@@ -116,6 +117,11 @@ export function buildMapModel(data: GeoFeatureCollection): MapModel {
     switch (feature.properties.kind) {
       case "COUNTRY_BOUNDARY":
         boundary.push(...buildBoundary(feature, world));
+        break;
+      case "RIVER":
+        for (const line of feature.geometry.coordinates as number[][][]) {
+          rivers.push(projectToScene(line));
+        }
         break;
       case "TRAIL": {
         const trail = buildTrail(feature);
@@ -135,7 +141,7 @@ export function buildMapModel(data: GeoFeatureCollection): MapModel {
 
   markers.sort((a, b) => a.elevationM - b.elevationM);
 
-  return { boundary, trails, markers, world };
+  return { boundary, rivers, trails, markers, world };
 }
 
 export function isTrail(item: MapItem): item is TrailModel {

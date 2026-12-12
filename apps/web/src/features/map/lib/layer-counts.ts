@@ -14,5 +14,6 @@ export function layerCounts(features: GeoFeature[], treks: TrekSummary[]): Layer
     passes: count("PASS"),
     trails: count("TRAIL"),
     places: count("CITY", "GATEWAY"),
+    rivers: count("RIVER"),
   };
 }

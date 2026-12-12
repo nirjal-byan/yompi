@@ -7,6 +7,7 @@ export const ALL_LAYERS_ON: MapLayers = {
   trails: true,
   places: true,
   treks: true,
+  rivers: true,
 };
 
 export type FeatureLayerKey = keyof MapLayers;
@@ -18,6 +19,7 @@ export const FEATURE_LAYER_KEYS: FeatureLayerKey[] = [
   "passes",
   "trails",
   "places",
+  "rivers",
 ];
 
 export function areAllFeaturesShown(layers: MapLayers): boolean {

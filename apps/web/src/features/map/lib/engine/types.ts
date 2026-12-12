@@ -8,6 +8,7 @@ export interface MapLayers {
   trails: boolean;
   places: boolean;
   treks: boolean;
+  rivers: boolean;
 }
 
 export interface MapCallbacks {
@@ -49,6 +50,7 @@ export interface TrailModel {
 
 export interface MapModel {
   boundary: number[][];
+  rivers: number[][];
   trails: TrailModel[];
   markers: Marker[];
   world: Bounds;
