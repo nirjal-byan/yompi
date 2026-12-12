@@ -2,6 +2,7 @@ import type { Graphics } from "pixi.js";
 import { SPACE } from "../projection";
 import { COLORS } from "./constants";
 import { SCENE_UNITS_PER_DEGREE } from "./relief";
+import { HILLS_TOP, inRing, northFraction } from "./scenery";
 import type { Marker } from "./types";
 
 export interface RangePeak {
@@ -19,6 +20,11 @@ const MIN_SIZE_PX = 12;
 const SIZE_SPAN_PX = 22;
 const ELEVATION_SPAN_M = 5500;
 const GRID_DEGREES = 0.1;
+const NORTH_GRID_DEGREES = 0.2;
+const NORTH_RANGE_FROM = HILLS_TOP + 0.05;
+const NORTH_SKIP_CHANCE = 0.3;
+const NORTH_BASE_ELEVATION_M = 4900;
+const NORTH_ELEVATION_SPAN_M = 2400;
 const MIN_ZOOM_FACTOR = 0.55;
 const MAX_ZOOM_FACTOR = 1.4;
 const ZOOM_FACTOR_DIVISOR_PX = 14;
@@ -67,6 +73,46 @@ export function buildRange(peaks: Marker[]): RangePeak[] {
   });
 
   return items.sort((a, b) => a.y - b.y);
+}
+
+export function buildNorthernRange(boundary: number[][]): RangePeak[] {
+  const step = NORTH_GRID_DEGREES * SCENE_UNITS_PER_DEGREE;
+  const items: RangePeak[] = [];
+
+  for (const ring of boundary) {
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (let i = 0; i < ring.length; i += 2) {
+      minX = Math.min(minX, ring[i]);
+      maxX = Math.max(maxX, ring[i]);
+      minY = Math.min(minY, ring[i + 1]);
+      maxY = Math.max(maxY, ring[i + 1]);
+    }
+
+    for (let gx = Math.floor(minX / step); gx <= maxX / step; gx++) {
+      for (let gy = Math.floor(minY / step); gy <= maxY / step; gy++) {
+        const seed = gx * 15485 + gy * 32452;
+        const x = (gx + 0.1 + seeded(seed) * 0.8) * step;
+        const y = (gy + 0.1 + seeded(seed + 1) * 0.8) * step;
+        if (!inRing(x, y, ring)) continue;
+
+        const zone = northFraction(x, y, ring) + (seeded(seed + 2) - 0.5) * 0.1;
+        if (zone < NORTH_RANGE_FROM || seeded(seed + 3) < NORTH_SKIP_CHANCE) continue;
+
+        const height = Math.min(1, (zone - NORTH_RANGE_FROM) / (1 - NORTH_RANGE_FROM));
+        items.push({
+          x,
+          y,
+          elevationM: NORTH_BASE_ELEVATION_M + NORTH_ELEVATION_SPAN_M * height,
+          scale: 0.5 + 0.4 * seeded(seed + 4),
+        });
+      }
+    }
+  }
+
+  return items;
 }
 
 export function zoomFactor(pixel: number): number {

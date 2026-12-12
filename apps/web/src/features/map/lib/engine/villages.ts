@@ -1,6 +1,13 @@
 import type { Graphics } from "pixi.js";
 import { SCENE_UNITS_PER_DEGREE } from "./relief";
-import { inRing, nearestRangeDegrees, seeded } from "./scenery";
+import {
+  HILLS_TOP,
+  TERAI_TOP,
+  inRing,
+  nearestRangeDegrees,
+  northFraction,
+  seeded,
+} from "./scenery";
 import { drawHouse } from "./sprites";
 import type { Marker } from "./types";
 
@@ -25,7 +32,8 @@ export interface Village {
 }
 
 const GRID_DEGREES = 0.4;
-const SPAWN_CHANCE = 0.55;
+const TERAI_SPAWN_CHANCE = 0.85;
+const HILLS_SPAWN_CHANCE = 0.35;
 const MOUNTAIN_CLEARANCE_DEGREES = 0.55;
 const MIN_HOUSE_PX = 6;
 const MAX_HOUSE_PX = 20;
@@ -59,12 +67,14 @@ export function buildVillages(boundary: number[][], peaks: Marker[]): Village[] 
     for (let gx = Math.floor(minX / step); gx <= maxX / step; gx++) {
       for (let gy = Math.floor(minY / step); gy <= maxY / step; gy++) {
         const seed = gx * 7919 + gy * 104729;
-        if (seeded(seed) > SPAWN_CHANCE) continue;
-
         const x = (gx + 0.2 + seeded(seed + 1) * 0.6) * step;
         const y = (gy + 0.2 + seeded(seed + 2) * 0.6) * step;
         if (!inRing(x, y, ring)) continue;
         if (nearestRangeDegrees(x, y, peaks) < MOUNTAIN_CLEARANCE_DEGREES) continue;
+
+        const zone = northFraction(x, y, ring);
+        if (zone >= HILLS_TOP) continue;
+        if (seeded(seed) > (zone < TERAI_TOP ? TERAI_SPAWN_CHANCE : HILLS_SPAWN_CHANCE)) continue;
 
         const count = 3 + Math.floor(seeded(seed + 3) * 3);
         const houses = Array.from({ length: count }, (_, i) => ({

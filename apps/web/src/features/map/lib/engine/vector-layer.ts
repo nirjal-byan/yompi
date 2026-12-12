@@ -11,7 +11,7 @@ import {
   TRAIL_THIN_PX,
 } from "./constants";
 import { thinPoints } from "./math";
-import { type RangePeak, buildRange, drawRange } from "./mountains";
+import { type RangePeak, buildNorthernRange, buildRange, drawRange } from "./mountains";
 import { drawHighland } from "./relief";
 import { type Village, buildVillages, drawVillages } from "./villages";
 import { type Scenery, buildScenery, drawPonds, drawScenery } from "./scenery";
@@ -54,7 +54,9 @@ export class VectorLayer {
     this.lakes = model.markers.filter((marker) => marker.kind === "LAKE");
     this.scenery = buildScenery(model.boundary, this.peaks);
     this.villages = buildVillages(model.boundary, this.peaks);
-    this.range = buildRange(this.peaks);
+    this.range = [...buildRange(this.peaks), ...buildNorthernRange(model.boundary)].sort(
+      (a, b) => a.y - b.y,
+    );
   }
 
   attachTo(scene: Container): void {
@@ -110,6 +112,8 @@ export class VectorLayer {
   }
 
   private drawRivers(pixel: number): void {
+    if (this.model.rivers.length === 0) return;
+
     const paths = this.model.rivers.map((points) => thinPoints(points, RIVER_THIN_PX * pixel));
 
     this.traceTrails(this.relief, paths);

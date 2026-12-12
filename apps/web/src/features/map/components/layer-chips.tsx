@@ -46,7 +46,12 @@ function Count({ value, active }: { value: number | undefined; active: boolean }
 
 export function LayerChips({ layers, counts, showTreks, onToggle, onShowAll }: LayerChipsProps) {
   const showingAll = areAllFeaturesShown(layers);
-  const chips = FEATURE_CHIPS.filter(({ key }) => key !== "treks" || showTreks);
+  const chips = FEATURE_CHIPS.filter(({ key }) => {
+    if (key === "treks") return showTreks;
+    if (key === "rivers") return (counts.rivers ?? 0) > 0;
+
+    return true;
+  });
 
   return (
     <div

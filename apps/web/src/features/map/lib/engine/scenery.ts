@@ -15,9 +15,10 @@ export interface SceneryItem {
 const GRID_DEGREES = 0.1;
 const RANGE_MIN_ELEVATION_M = 3000;
 const MOUNTAIN_CLEARANCE_DEGREES = 0.3;
-const LOWLAND_REACH_DEGREES = 1.8;
-const PINE_SHARE = 0.7;
-const FIELD_SHARE = 0.6;
+const COARSE_STEP_DEGREES = 0.15;
+export const TERAI_TOP = 0.2;
+export const HILLS_TOP = 0.6;
+const ZONE_JITTER = 0.08;
 const DENSE_FROM_GRID_PX = 28;
 const MOUND_STEPS = 8;
 const MIN_SPRITE_PX = 5;
@@ -69,15 +70,35 @@ export function nearestRangeDegrees(x: number, y: number, peaks: Marker[]): numb
   return nearest / SCENE_UNITS_PER_DEGREE;
 }
 
-function kindAt(distance: number, roll: number): SceneryKind | null {
-  if (distance < MOUNTAIN_CLEARANCE_DEGREES) return null;
+export function northFraction(x: number, y: number, ring: number[]): number {
+  let south = -Infinity;
+  let north = Infinity;
 
-  const lowland = Math.min(1, (distance - MOUNTAIN_CLEARANCE_DEGREES) / LOWLAND_REACH_DEGREES);
-  const upland = 1 - lowland;
-  if (roll < PINE_SHARE * upland * 0.55) return "pine";
-  if (roll < PINE_SHARE * upland) return "hill";
+  for (let i = 0, j = ring.length - 2; i < ring.length; j = i, i += 2) {
+    const x1 = ring[j];
+    const y1 = ring[j + 1];
+    const x2 = ring[i];
+    const y2 = ring[i + 1];
+    if (x1 > x === x2 > x) continue;
 
-  return roll > 1 - FIELD_SHARE * lowland ? "field" : "oak";
+    const crossing = y1 + ((x - x1) * (y2 - y1)) / (x2 - x1);
+    south = Math.max(south, crossing);
+    north = Math.min(north, crossing);
+  }
+
+  return south > north ? (south - y) / (south - north) : 0.5;
+}
+
+function kindAt(zone: number, roll: number): SceneryKind | null {
+  if (zone < TERAI_TOP) return roll < 0.5 ? "field" : roll < 0.68 ? "oak" : null;
+  if (zone < HILLS_TOP) {
+    if (roll < 0.34) return "hill";
+    if (roll < 0.58) return "pine";
+
+    return roll < 0.72 ? "oak" : null;
+  }
+
+  return zone < HILLS_TOP + 0.1 && roll < 0.14 ? "pine" : null;
 }
 
 export interface Scenery {
@@ -87,8 +108,8 @@ export interface Scenery {
 
 export function buildScenery(boundary: number[][], peaks: Marker[]): Scenery {
   return {
-    coarse: scatter(boundary, peaks, GRID_DEGREES),
-    fine: scatter(boundary, peaks, GRID_DEGREES / 2),
+    coarse: scatter(boundary, peaks, COARSE_STEP_DEGREES),
+    fine: scatter(boundary, peaks, COARSE_STEP_DEGREES / 2),
   };
 }
 
@@ -115,7 +136,10 @@ function scatter(boundary: number[][], peaks: Marker[], gridDegrees: number): Sc
         const y = (gy + 0.15 + seeded(seed + 1) * 0.7) * step;
         if (!inRing(x, y, ring)) continue;
 
-        const kind = kindAt(nearestRangeDegrees(x, y, peaks), seeded(seed + 2));
+        if (nearestRangeDegrees(x, y, peaks) < MOUNTAIN_CLEARANCE_DEGREES) continue;
+
+        const zone = northFraction(x, y, ring) + (seeded(seed + 4) - 0.5) * ZONE_JITTER;
+        const kind = kindAt(zone, seeded(seed + 2));
         if (kind) items.push({ x, y, kind, tone: seeded(seed + 3) });
       }
     }
