@@ -9,8 +9,8 @@ export const CATEGORY_LABEL: Record<ConditionCategory, string> = {
 
 export function ConditionCard({ condition }: { condition: ConditionInfo }) {
   return (
-    <article className="flex h-full flex-col gap-2 border border-border-soft bg-surface p-5">
-      <p className="font-mono text-[10px] text-accent uppercase">
+    <article className="flex h-full flex-col gap-2 border border-border-soft bg-surface p-5 rounded-xl">
+      <p className="text-xs font-medium text-accent">
         {CATEGORY_LABEL[condition.category]} · {condition.trekName ?? "All treks"}
       </p>
       <h3 className="font-display text-2xl font-semibold">{condition.title}</h3>

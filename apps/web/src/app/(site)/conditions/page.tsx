@@ -14,7 +14,7 @@ async function ConditionList() {
   if (!conditions) return <p className="text-muted">Conditions could not be loaded right now.</p>;
   if (conditions.length === 0) {
     return (
-      <p className="border border-border-soft bg-surface p-6 text-base font-semibold">
+      <p className="border border-border-soft bg-surface p-6 text-base font-semibold rounded-xl">
         No data currently, Coming soon!
       </p>
     );

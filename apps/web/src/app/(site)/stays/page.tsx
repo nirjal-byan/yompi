@@ -14,7 +14,7 @@ async function StayList() {
   if (!stays) return <p className="text-muted">Stays could not be loaded right now.</p>;
   if (stays.length === 0) {
     return (
-      <p className="border border-border-soft bg-surface p-6 text-sm text-muted">
+      <p className="border border-border-soft bg-surface p-6 text-sm text-muted rounded-xl">
         No stays have been added yet. We only list teahouses and lodges that come with a source.
       </p>
     );

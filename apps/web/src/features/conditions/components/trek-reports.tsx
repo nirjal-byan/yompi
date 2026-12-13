@@ -19,7 +19,7 @@ export function TrekReports({ conditions }: { conditions: ConditionInfo[] }) {
       <ul className="flex flex-col divide-y divide-border-soft">
         {conditions.slice(0, MAX_REPORTS).map((condition) => (
           <li key={condition.slug} className="flex flex-col gap-1 py-3 first:pt-0">
-            <p className="font-mono text-[10px] text-accent uppercase">
+            <p className="text-xs font-medium text-accent">
               {CATEGORY_LABEL[condition.category]}
               {condition.trekSlug === null ? " · All treks" : ""}
             </p>

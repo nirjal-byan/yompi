@@ -5,8 +5,8 @@ import { TIER_LABEL } from "@/features/treks/lib/tiers";
 
 export function StayCard({ stay }: { stay: StayInfo }) {
   return (
-    <article className="flex h-full flex-col gap-2 border border-border-soft bg-surface p-5">
-      <p className="font-mono text-[10px] text-accent uppercase">
+    <article className="flex h-full flex-col gap-2 border border-border-soft bg-surface p-5 rounded-xl">
+      <p className="text-xs font-medium text-accent">
         {[stay.tier && TIER_LABEL[stay.tier], stay.trekName].filter(Boolean).join(" · ")}
       </p>
       <h3 className="font-display text-2xl font-semibold">{stay.name}</h3>

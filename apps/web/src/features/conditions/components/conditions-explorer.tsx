@@ -32,7 +32,7 @@ export function ConditionsExplorer({ conditions }: { conditions: ConditionInfo[]
       </label>
 
       {visible.length === 0 ? (
-        <p className="border border-border-soft bg-surface p-6 text-sm text-muted">
+        <p className="border border-border-soft bg-surface p-6 text-sm text-muted rounded-xl">
           No reports of this type.
         </p>
       ) : (

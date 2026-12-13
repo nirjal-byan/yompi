@@ -58,7 +58,7 @@ export function StaysExplorer({ stays }: { stays: StayInfo[] }) {
       </p>
 
       {visible.length === 0 ? (
-        <p className="border border-border-soft bg-surface p-6 text-sm text-muted">
+        <p className="border border-border-soft bg-surface p-6 text-sm text-muted rounded-xl">
           No stays match these filters.
         </p>
       ) : (
