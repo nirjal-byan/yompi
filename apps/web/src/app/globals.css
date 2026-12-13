@@ -36,3 +36,163 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, sans-serif;
 }
+
+@keyframes mascot-hop {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  40% {
+    transform: translateY(-14px) rotate(-6deg);
+  }
+  70% {
+    transform: translateY(0) rotate(3deg);
+  }
+}
+
+@keyframes mascot-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes mascot-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mascot-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(70px) scale(0.5) rotate(8deg);
+  }
+  60% {
+    opacity: 1;
+    transform: translateY(-14px) scale(1.06) rotate(-3deg);
+  }
+  80% {
+    transform: translateY(3px) scale(0.98) rotate(1deg);
+  }
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes mascot-blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes mascot-ear {
+  0%,
+  86%,
+  100% {
+    transform: rotate(0deg);
+  }
+  90% {
+    transform: rotate(-7deg);
+  }
+  94% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes mascot-wave {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  25% {
+    transform: rotate(16deg);
+  }
+  75% {
+    transform: rotate(-12deg);
+  }
+}
+
+@keyframes mascot-point {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+}
+
+.mascot-bob {
+  animation: mascot-bob 3s ease-in-out infinite;
+}
+
+.mascot-hop:hover,
+.mascot-hop:focus-visible,
+.mascot-hop[data-hopping="true"] {
+  animation: mascot-hop 0.6s ease-out;
+}
+
+.mascot-pop {
+  animation: mascot-pop 0.35s ease-out both;
+}
+
+.mascot-enter {
+  animation: mascot-enter 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.mascot-blink,
+.mascot-ear {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.mascot-blink {
+  animation: mascot-blink 5s infinite;
+}
+
+.mascot-ear {
+  transform-origin: 50% 90%;
+  animation: mascot-ear 6s ease-in-out infinite;
+}
+
+.mascot-ear-right {
+  animation-delay: 0.4s;
+}
+
+.mascot-wave {
+  transform-origin: 80px 98px;
+  animation: mascot-wave 1.4s ease-in-out infinite;
+}
+
+.mascot-point {
+  animation: mascot-point 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot-bob,
+  .mascot-hop:hover,
+  .mascot-hop:focus-visible,
+  .mascot-hop[data-hopping="true"],
+  .mascot-pop,
+  .mascot-enter,
+  .mascot-blink,
+  .mascot-ear,
+  .mascot-wave,
+  .mascot-point {
+    animation: none;
+  }
+}
