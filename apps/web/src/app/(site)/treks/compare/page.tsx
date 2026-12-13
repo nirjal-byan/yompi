@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { BreadcrumbTrail } from "@/features/treks/components/breadcrumb-trail";
 import { CompareTable } from "@/features/treks/components/compare-table";
 import { MIN_COMPARED_TREKS, parseCompareSlugs } from "@/features/treks/lib/compare";
-import { getTrekInfo, getTreks } from "@/features/treks/services/treks-api";
+import { getTrekInfo, getTreks } from "@/services/treks/treks";
 
 export const metadata: Metadata = { title: "Compare trails" };
 

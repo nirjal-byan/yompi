@@ -4,7 +4,7 @@ import { isSampleSource } from "@yompi/shared";
 import { SampleDataBanner } from "@/components/ui/sample-data-banner";
 import { BreadcrumbTrail } from "@/features/treks/components/breadcrumb-trail";
 import { StaysExplorer } from "@/features/stays/components/stays-explorer";
-import { getStays } from "@/features/stays/services/stays-api";
+import { getStays } from "@/services/stays/stays";
 
 export const metadata: Metadata = { title: "Stays" };
 

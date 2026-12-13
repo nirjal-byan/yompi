@@ -4,10 +4,10 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ButtonLink } from "@/components/ui/button";
 import { LogoutButton } from "@/features/auth/components/logout-button";
-import { getCurrentUser } from "@/features/auth/services/session";
+import { getCurrentUser } from "@/services/auth/session";
 import { SavedTrekList } from "@/features/saved-treks/components/saved-trek-list";
-import { fetchSavedSlugs } from "@/features/saved-treks/services/saved-treks-api";
-import { getTreks } from "@/features/treks/services/treks-api";
+import { fetchSavedSlugs } from "@/services/saved-treks/saved-treks";
+import { getTreks } from "@/services/treks/treks";
 
 export const metadata: Metadata = { title: "My adventures" };
 

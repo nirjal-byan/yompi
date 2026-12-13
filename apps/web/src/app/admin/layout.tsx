@@ -4,7 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense, type ReactNode } from "react";
 import { AdminShell } from "@/features/admin/components/admin-shell";
-import { getCurrentUser } from "@/features/auth/services/session";
+import { getCurrentUser } from "@/services/auth/session";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 

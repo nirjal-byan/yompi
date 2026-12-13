@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TreksOverview } from "@/features/treks/components/treks-overview";
-import { getTrekPhotos, getTreks } from "@/features/treks/services/treks-api";
+import { getTrekPhotos, getTreks } from "@/services/treks/treks";
 
 export const metadata: Metadata = { title: "Treks" };
 

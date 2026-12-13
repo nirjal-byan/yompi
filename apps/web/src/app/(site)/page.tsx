@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { ExploreMap } from "@/features/map/components/explore-map";
-import { getTreks } from "@/features/treks/services/treks-api";
+import { getTreks } from "@/services/treks/treks";
 
 interface HomeProps {
   searchParams: Promise<{ trail?: string }>;

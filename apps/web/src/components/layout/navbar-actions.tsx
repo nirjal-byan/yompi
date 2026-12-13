@@ -1,6 +1,6 @@
 import { ButtonLink } from "@/components/ui/button";
 import { LogoutButton } from "@/features/auth/components/logout-button";
-import { getCurrentUser } from "@/features/auth/services/session";
+import { getCurrentUser } from "@/services/auth/session";
 
 export async function NavbarActions() {
   const user = await getCurrentUser();

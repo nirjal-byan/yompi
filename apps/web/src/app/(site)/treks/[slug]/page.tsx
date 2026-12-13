@@ -2,15 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { conditionsForTrek } from "@/features/conditions/lib/conditions-for-trek";
-import { getConditions } from "@/features/conditions/services/conditions-api";
+import { getConditions } from "@/services/conditions/conditions";
 import { TrekDetail } from "@/features/treks/components/trek-detail";
 import { findTrekImage } from "@/features/treks/lib/trek-image";
-import {
-  getTrekInfo,
-  getTrekItinerary,
-  getTrekPhotos,
-  getTreks,
-} from "@/features/treks/services/treks-api";
+import { getTrekInfo, getTrekItinerary, getTrekPhotos, getTreks } from "@/services/treks/treks";
 
 interface TrekPageProps {
   params: Promise<{ slug: string }>;
