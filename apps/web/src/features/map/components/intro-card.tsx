@@ -1,11 +1,24 @@
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
 
-export function IntroCard({ onStart }: { onStart: () => void }) {
+interface IntroCardProps {
+  onStart: () => void;
+  onClose: () => void;
+}
+
+export function IntroCard({ onStart, onClose }: IntroCardProps) {
   return (
-    <div className="w-[min(320px,100%)] border border-border bg-surface p-4 shadow-md sm:p-5">
-      <Tag className="bg-primary/30 text-foreground">Your next chapter</Tag>
-      <h2 className="mt-3 font-display text-2xl leading-tight font-semibold sm:text-3xl">
+    <div className="relative w-[min(320px,100%)] rounded-2xl border border-border-soft bg-surface p-4 shadow-lg sm:p-5">
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close intro"
+        className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-full text-lg leading-none hover:bg-surface-muted"
+      >
+        ×
+      </button>
+      <Tag>Your next chapter</Tag>
+      <h2 className="mt-3 text-2xl leading-tight font-bold tracking-tight sm:text-3xl">
         Let&apos;s explore
         <br />
         the Himalayas!

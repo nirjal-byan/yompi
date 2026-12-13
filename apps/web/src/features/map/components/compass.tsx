@@ -10,7 +10,7 @@ export function Compass() {
       width="52"
       height="52"
       aria-hidden
-      className="pointer-events-none absolute top-[104px] right-3 hidden border-2 border-foreground bg-surface sm:block"
+      className="pointer-events-none absolute top-[104px] right-3 hidden rounded-xl border border-border bg-surface shadow-sm sm:block"
     >
       <path
         d="M24 5l5 19-5 3-5-3z"

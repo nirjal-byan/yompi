@@ -76,7 +76,7 @@ export function MapSearch({
           type="button"
           aria-label={`Clear ${active.properties.name}`}
           onClick={clear}
-          className="absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center border-2 border-foreground bg-surface text-sm leading-none transition-colors hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="absolute top-1/2 right-2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-surface-muted text-sm leading-none transition-colors hover:bg-foreground hover:text-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           ✕
         </button>
@@ -99,7 +99,7 @@ export function MapSearch({
                   className="flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm hover:bg-surface-muted"
                 >
                   <span>{f.properties.name}</span>
-                  <span className="font-mono text-[11px] text-muted uppercase">
+                  <span className="text-xs font-medium text-muted">
                     {KIND_LABEL[f.properties.kind]}
                     {f.properties.elevationM
                       ? ` · ${f.properties.elevationM.toLocaleString("en-US")} m`

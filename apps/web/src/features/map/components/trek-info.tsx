@@ -6,7 +6,7 @@ import { SourceNote } from "@/features/treks/components/source-note";
 import { formatDays } from "@/features/treks/lib/format";
 
 function Heading({ children }: { children: string }) {
-  return <p className="font-mono text-[10px] text-muted uppercase">{children}</p>;
+  return <p className="text-xs font-medium text-muted">{children}</p>;
 }
 
 export function TrekPlanning({ trek, loaded }: { trek: TrekInfo | null; loaded: boolean }) {

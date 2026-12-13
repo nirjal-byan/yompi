@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { TrekSummary } from "@yompi/shared";
 import { useMapEngine } from "../hooks/use-map-engine";
 import { BUTTON_ZOOM_FACTOR } from "../lib/engine/constants";
@@ -41,6 +41,7 @@ export function ExploreMap({ initialFeatureId = null, treks = [] }: ExploreMapPr
     zoomBy,
     focusTrails,
   } = useMapEngine(initialFeatureId, treks);
+  const [introClosed, setIntroClosed] = useState(false);
   const selectedTrek = selected ? trekForFeature(treks, selected.id) : undefined;
   const hasMappedTreks = treks.some((trek) => trek.trailId ?? trek.mapFeatureId);
   const counts = useMemo(() => (data ? layerCounts(data.features, treks) : {}), [data, treks]);
@@ -49,7 +50,7 @@ export function ExploreMap({ initialFeatureId = null, treks = [] }: ExploreMapPr
     <main className="mx-auto flex w-full max-w-[1200px] flex-1 flex-col gap-4 px-6 py-4 sm:gap-5 sm:py-6">
       <div className="flex flex-wrap items-end justify-between gap-3 sm:gap-6">
         <div className="flex flex-col gap-2">
-          <p className="hidden font-mono text-[11px] tracking-wide text-accent uppercase sm:block">
+          <p className="hidden text-xs font-medium text-accent sm:block">
             The Himalayas are calling
           </p>
           <h1 className="font-display text-3xl font-semibold sm:text-5xl">
@@ -75,14 +76,14 @@ export function ExploreMap({ initialFeatureId = null, treks = [] }: ExploreMapPr
         counts={counts}
       />
 
-      <section className="relative h-[calc(100dvh-380px)] min-h-[460px] overflow-hidden border-2 border-foreground bg-[#f1ebdc] shadow-[4px_4px_0_0_var(--foreground)]">
+      <section className="relative h-[calc(100dvh-380px)] min-h-[460px] overflow-hidden rounded-2xl border border-border-soft bg-[#f1ebdc] shadow-sm">
         <div ref={hostRef} className="absolute inset-0" />
 
         {!data && <MapPlaceholder failed={failed} onRetry={retry} />}
 
         {data && (
           <>
-            <p className="pointer-events-none absolute top-3 left-3 border-2 border-foreground bg-surface px-3 py-1.5 font-mono text-[11px] uppercase">
+            <p className="pointer-events-none absolute top-3 left-3 rounded-full bg-surface px-3 py-1.5 text-xs font-semibold shadow-sm">
               Nepal / Adventure map
             </p>
 
@@ -100,7 +101,12 @@ export function ExploreMap({ initialFeatureId = null, treks = [] }: ExploreMapPr
               {selected && selected.properties.kind !== "TRAIL" && (
                 <FeatureCard feature={selected} trek={selectedTrek} onClose={clearSelection} />
               )}
-              {!selected && <IntroCard onStart={() => focusTrails(isAnnapurnaTrail)} />}
+              {!selected && !introClosed && (
+                <IntroCard
+                  onStart={() => focusTrails(isAnnapurnaTrail)}
+                  onClose={() => setIntroClosed(true)}
+                />
+              )}
             </div>
 
             <MapAttribution sources={data.sources} />

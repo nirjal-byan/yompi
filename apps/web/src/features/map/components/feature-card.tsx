@@ -18,13 +18,11 @@ export function FeatureCard({ feature, trek, onClose }: FeatureCardProps) {
 
   return (
     <div
-      className="max-h-full w-[min(320px,calc(100%-2rem))] overflow-y-auto border border-border bg-surface p-5 shadow-md"
+      className="max-h-full w-[min(320px,calc(100%-2rem))] overflow-y-auto border border-border bg-surface p-5 shadow-md rounded-xl"
       role="status"
     >
       <div className="flex items-start justify-between gap-3">
-        <span className="bg-primary/30 px-2 py-1 font-mono text-[10px] uppercase">
-          {KIND_LABEL[kind]}
-        </span>
+        <span className="bg-primary/30 px-2 py-1 text-xs font-medium">{KIND_LABEL[kind]}</span>
         <button
           type="button"
           onClick={onClose}

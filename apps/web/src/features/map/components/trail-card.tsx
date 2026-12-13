@@ -26,7 +26,7 @@ const fmt = (n: number) => n.toLocaleString("en-US");
 function Stat({ label, value, hint }: { label: string; value: string; hint?: string }) {
   return (
     <div>
-      <dt className="font-mono text-[10px] text-muted uppercase">{label}</dt>
+      <dt className="text-xs font-medium text-muted">{label}</dt>
       <dd className="text-base font-semibold">{value}</dd>
       {hint && <dd className="text-[11px] text-muted">{hint}</dd>}
     </div>
@@ -54,12 +54,10 @@ export function TrailCard({ feature, trek, onClose }: TrailCardProps) {
   return (
     <div
       role="status"
-      className="max-h-full w-[min(390px,100%)] overflow-y-auto border border-border bg-surface p-5 shadow-md"
+      className="max-h-full w-[min(390px,100%)] overflow-y-auto border border-border bg-surface p-5 shadow-md rounded-xl"
     >
       <div className="flex items-start justify-between gap-3">
-        <span className="bg-primary/30 px-2 py-1 font-mono text-[10px] uppercase">
-          {KIND_LABEL.TRAIL}
-        </span>
+        <span className="bg-primary/30 px-2 py-1 text-xs font-medium">{KIND_LABEL.TRAIL}</span>
         <button
           type="button"
           onClick={onClose}
@@ -121,7 +119,7 @@ export function TrailCard({ feature, trek, onClose }: TrailCardProps) {
 
       {profile && section && (
         <div className="mt-4">
-          <p className="font-mono text-[10px] text-muted uppercase">Elevation profile (m)</p>
+          <p className="text-xs font-medium text-muted">Elevation profile (m)</p>
           {profile.sections.length > 1 && (
             <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label="Mapped sections">
               {profile.sections.map((s, i) => (
@@ -160,7 +158,7 @@ export function TrailCard({ feature, trek, onClose }: TrailCardProps) {
             if (items.length === 0) return null;
             return (
               <div key={kind}>
-                <p className="font-mono text-[10px] text-muted uppercase">{label}</p>
+                <p className="text-xs font-medium text-muted">{label}</p>
                 <p className="text-sm">
                   {items.map((n, i) => (
                     <span key={n.id}>

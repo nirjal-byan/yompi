@@ -8,7 +8,7 @@ import { EVEREST_NAME } from "../lib/engine/constants";
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col">
-      <dt className="font-mono text-[10px] text-muted uppercase">{label}</dt>
+      <dt className="text-xs font-medium text-muted">{label}</dt>
       <dd className="text-sm">{children}</dd>
     </div>
   );
@@ -32,7 +32,7 @@ export function PeakFactBox({
       aria-label={`${name} facts`}
       className="mt-4 flex flex-col gap-3 border-t border-border-soft pt-4"
     >
-      <p className="bg-primary/30 px-2 py-1 font-mono text-[10px] uppercase">
+      <p className="bg-primary/30 px-2 py-1 text-xs font-medium">
         {isEverest
           ? "Highest mountain on Earth"
           : `One of ${EIGHT_THOUSANDERS_TOTAL} eight-thousanders`}

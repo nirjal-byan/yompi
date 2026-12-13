@@ -15,11 +15,9 @@ const FEATURE_CHIPS: Array<{ key: FeatureLayerKey; label: string }> = [
 ];
 
 const CHIP_CLASS =
-  "group inline-flex h-10 shrink-0 items-center gap-2 border-2 border-foreground px-3.5 text-sm font-medium whitespace-nowrap transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none";
-const CHIP_IDLE_CLASS =
-  "bg-surface hover:-translate-y-0.5 hover:shadow-[3px_3px_0_0_var(--foreground)] active:translate-y-0 active:shadow-none";
-const CHIP_ACTIVE_CLASS =
-  "-translate-y-0.5 bg-foreground text-background shadow-[3px_3px_0_0_var(--primary)] active:translate-y-0 active:shadow-none";
+  "group inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none";
+const CHIP_IDLE_CLASS = "bg-surface hover:border-foreground hover:bg-surface-muted";
+const CHIP_ACTIVE_CLASS = "border-foreground bg-foreground text-background";
 
 interface LayerChipsProps {
   layers: MapLayers;
@@ -35,7 +33,7 @@ function Count({ value, active }: { value: number | undefined; active: boolean }
   return (
     <span
       className={cn(
-        "min-w-5 px-1 text-center font-mono text-[11px] leading-5",
+        "min-w-5 px-1 text-center text-xs font-medium leading-5",
         active ? "bg-background/20" : "bg-surface-muted",
       )}
     >
