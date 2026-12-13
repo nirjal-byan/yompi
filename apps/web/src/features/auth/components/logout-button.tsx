@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { logout } from "../services/auth-api";
+import { logout } from "@/services/auth/auth";
 
 export function LogoutButton({ className }: { className?: string }) {
   const router = useRouter();

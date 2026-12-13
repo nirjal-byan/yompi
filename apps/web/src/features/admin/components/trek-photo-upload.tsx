@@ -5,7 +5,7 @@ import { PHOTO_MAX_BYTES, type TrekPhotoInfo } from "@yompi/shared";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { API_URL } from "@/lib/config";
-import { findTrekPhoto, removeTrekPhoto, uploadTrekPhoto } from "../services/trek-photo-api";
+import { findTrekPhoto, removeTrekPhoto, uploadTrekPhoto } from "@/services/admin/trek-photo";
 
 const MAX_MEGABYTES = PHOTO_MAX_BYTES / 1024 / 1024;
 

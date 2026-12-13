@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
-import { logout } from "@/features/auth/services/auth-api";
+import { logout } from "@/services/auth/auth";
 import { useResourceCounts } from "../hooks/use-resource-counts";
 import { AdminBreadcrumbs } from "./admin-breadcrumbs";
 import { AdminSidebar } from "./admin-sidebar";

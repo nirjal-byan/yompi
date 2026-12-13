@@ -16,7 +16,8 @@ apps/
     components/ui/             generic primitives (shadcn/ui lives here)
     components/layout/         navbar, sidebar, footer
     components/shared/         reusable, app-aware components
-    features/<feature>/        components/ dialogs/ hooks/ services/ schemas/ types.ts utils.ts constants.ts
+    features/<feature>/        components/ dialogs/ hooks/ schemas/ types.ts utils.ts constants.ts
+    services/<feature>/        <feature>.ts (all API calls for that feature)
     lib/                       config + cross-feature helpers
 packages/
   database/                    Prisma schema, migrations, client
@@ -26,7 +27,7 @@ packages/
 
 ## Rules
 
-- Web talks to the API only through `features/<feature>/services/*-api.ts`. Never import `@yompi/database` in web.
+- Web talks to the API only through `services/<feature>/*.ts`. Never import `@yompi/database` in web.
 - Request/response shapes and validation live in `packages/shared` (Zod), imported by both apps.
 - One feature = one folder on each side with the same name (`modules/destinations` <-> `features/destinations`).
 - Files are `kebab-case`. API suffixes: `.module.ts .controller.ts .service.ts .dto.ts`. Relative imports in the API end in `.js`.

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { FeatureDetail } from "@yompi/shared";
-import { getFeatureDetail } from "../services/geo-api";
+import { getFeatureDetail } from "@/services/map/geo";
 
 interface DetailState {
   id: string | null;

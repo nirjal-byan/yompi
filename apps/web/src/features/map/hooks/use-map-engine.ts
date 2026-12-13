@@ -5,7 +5,7 @@ import type { GeoFeature, GeoFeatureCollection, TrekSummary } from "@yompi/share
 import { ALL_LAYERS_ON, showAllFeatures, toggleLayer as nextLayers } from "../lib/engine/layers";
 import type { MapLayers, NepalMapEngine } from "../lib/map-engine";
 import { trekAnchors } from "../lib/trek-anchors";
-import { getGeoFeatures } from "../services/geo-api";
+import { getGeoFeatures } from "@/services/map/geo";
 
 export function useMapEngine(initialFeatureId: string | null = null, treks: TrekSummary[] = []) {
   const hostRef = useRef<HTMLDivElement>(null);

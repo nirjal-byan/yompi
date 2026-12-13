@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { ResourceCounts } from "../lib/admin-navigation";
-import { adminApi } from "../services/admin-api";
+import { adminApi } from "@/services/admin/admin";
 
 export function useResourceCounts(refreshKey: string): ResourceCounts | null {
   const [counts, setCounts] = useState<ResourceCounts | null>(null);

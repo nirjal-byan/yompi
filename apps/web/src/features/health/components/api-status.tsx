@@ -1,4 +1,4 @@
-import { getHealth } from "../services/health-api";
+import { getHealth } from "@/services/health/health";
 
 export async function ApiStatus() {
   const health = await getHealth();

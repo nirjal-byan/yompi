@@ -7,7 +7,7 @@ import { LOGIN_LINK_TTL_MINUTES } from "@yompi/shared";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { cn } from "@/lib/cn";
-import { requestLoginLink } from "../services/auth-api";
+import { requestLoginLink } from "@/services/auth/auth";
 
 type Mode = "signup" | "login";
 

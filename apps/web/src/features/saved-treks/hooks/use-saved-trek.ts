@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchSavedSlugs, setTrekSaved } from "../services/saved-treks-api";
+import { fetchSavedSlugs, setTrekSaved } from "@/services/saved-treks/saved-treks";
 
 type Status = "loading" | "signed-out" | "ready" | "unavailable";
 

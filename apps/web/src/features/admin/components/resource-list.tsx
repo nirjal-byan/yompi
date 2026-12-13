@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { type AdminResource, isStale } from "@yompi/shared";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { AdminApiError, adminApi } from "../services/admin-api";
+import { AdminApiError, adminApi } from "@/services/admin/admin";
 import { CONFIGS } from "../config";
 
 type Row = Record<string, unknown> & { slug: string; verifiedAt: string };

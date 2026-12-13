@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { AdminOverview } from "@yompi/shared";
 import { ButtonLink } from "@/components/ui/button";
-import { adminApi } from "../services/admin-api";
+import { adminApi } from "@/services/admin/admin";
 import { CONFIGS, RESOURCES } from "../config";
 import { ConditionIcon, CostIcon, ItineraryIcon, PermitIcon, StayIcon, TrekIcon } from "./icons";
 

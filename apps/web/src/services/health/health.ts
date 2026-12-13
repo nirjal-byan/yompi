@@ -1,5 +1,5 @@
 import { API_URL } from "@/lib/config";
-import type { HealthStatus } from "../types";
+import type { HealthStatus } from "@/features/health/types";
 
 export async function getHealth(): Promise<HealthStatus | null> {
   try {

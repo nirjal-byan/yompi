@@ -14,7 +14,7 @@ import {
   valuesFromRecord,
   withoutKey,
 } from "../lib/form-values";
-import { AdminApiError, adminApi } from "../services/admin-api";
+import { AdminApiError, adminApi } from "@/services/admin/admin";
 
 const SAVE_FAILED = "We couldn't save. Please try again.";
 const NEEDS_ATTENTION = "Some fields need attention. They are marked below.";
