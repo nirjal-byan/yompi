@@ -90,7 +90,7 @@ export function AdminShell({ name, email, children }: AdminShellProps) {
               type="button"
               aria-label="Open menu"
               onClick={() => setMenuOpen(true)}
-              className="border border-border-soft bg-surface p-2 hover:bg-surface-muted lg:hidden"
+              className="border border-border-soft bg-surface p-2 hover:bg-surface-muted lg:hidden rounded-xl"
             >
               <MenuIcon />
             </button>

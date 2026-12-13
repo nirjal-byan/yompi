@@ -23,7 +23,7 @@ async function AdminGate({ children }: { children: ReactNode }) {
   if (!user.isAdmin) {
     return (
       <Centered>
-        <div className="flex w-full max-w-md flex-col items-start gap-3 border border-border bg-surface p-8">
+        <div className="flex w-full max-w-md flex-col items-start gap-3 border border-border bg-surface p-8 rounded-xl">
           <Image src="/brand/yompi-mark.png" alt="" width={44} height={40} />
           <h1 className="font-display text-3xl font-semibold">This area is private</h1>
           <p className="text-muted">

@@ -65,7 +65,10 @@ function TrekCheckboxes({
     );
 
   return (
-    <div id={id} className="flex flex-col gap-2 border border-border-soft bg-surface p-3">
+    <div
+      id={id}
+      className="flex flex-col gap-2 border border-border-soft bg-surface p-3 rounded-xl"
+    >
       {treks.length === 0 && (
         <p className="text-sm text-muted">Add a trek first, then come back to link it.</p>
       )}

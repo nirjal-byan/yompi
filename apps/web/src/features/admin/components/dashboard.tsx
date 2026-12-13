@@ -55,7 +55,10 @@ export function Dashboard() {
 
       <div className="grid gap-4 sm:grid-cols-3">
         {RESOURCES.map((key) => (
-          <div key={key} className="flex flex-col gap-3 border border-border bg-surface p-5">
+          <div
+            key={key}
+            className="flex flex-col gap-3 border border-border bg-surface p-5 rounded-xl"
+          >
             <div className="flex items-start justify-between">
               <div>
                 <p className="font-display text-4xl font-semibold">{overview.counts[key]}</p>

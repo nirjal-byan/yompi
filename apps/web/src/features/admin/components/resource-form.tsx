@@ -49,7 +49,7 @@ export function ResourceForm({ resource, slug }: ResourceFormProps) {
   return (
     <form
       onSubmit={form.submit}
-      className="flex max-w-3xl flex-col gap-6 border border-border-soft bg-surface p-6 md:p-8"
+      className="flex max-w-3xl flex-col gap-6 border border-border-soft bg-surface p-6 md:p-8 rounded-xl"
       noValidate
     >
       <div>

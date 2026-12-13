@@ -31,9 +31,7 @@ function SidebarBrand({ onNavigate }: { onNavigate: () => void }) {
       <Image src="/brand/yompi-mark.png" alt="" width={34} height={31} />
       <span className="leading-none">
         <span className="font-display text-3xl lowercase">yompi</span>
-        <span className="mt-1 block font-mono text-[9px] tracking-widest text-primary uppercase">
-          Admin panel
-        </span>
+        <span className="mt-1 block text-xs font-medium text-primary">Admin panel</span>
       </span>
     </Link>
   );
@@ -68,10 +66,7 @@ function SidebarLink({
       <span className="flex-1">{label}</span>
       {count !== undefined && (
         <span
-          className={cn(
-            "px-1.5 font-mono text-[11px]",
-            active ? "bg-foreground/15" : "bg-white/15",
-          )}
+          className={cn("px-1.5 text-xs font-medium", active ? "bg-foreground/15" : "bg-white/15")}
         >
           {count}
         </span>
@@ -115,9 +110,7 @@ export function AdminSidebar({
       >
         {NAV_GROUPS.map((group) => (
           <div key={group.heading}>
-            <p className="mb-2 px-3 font-mono text-[10px] tracking-wider text-background/50 uppercase">
-              {group.heading}
-            </p>
+            <p className="mb-2 px-3 text-xs font-medium text-background/50">{group.heading}</p>
             <ul className="flex flex-col gap-1">
               {group.items.map((item) => (
                 <li key={item.href}>

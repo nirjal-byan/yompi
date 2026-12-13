@@ -49,7 +49,7 @@ export function TrekPhotoUpload({ slug }: { slug: string }) {
   }
 
   return (
-    <section className="flex flex-col gap-4 border border-border-soft bg-surface p-5">
+    <section className="flex flex-col gap-4 border border-border-soft bg-surface p-5 rounded-xl">
       <div>
         <h2 className="font-display text-xl font-semibold">Photo</h2>
         <p className="text-sm text-muted">

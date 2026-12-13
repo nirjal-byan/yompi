@@ -50,7 +50,10 @@ export function ResourceList({ resource }: { resource: AdminResource }) {
       </div>
 
       {saved && (
-        <p role="status" className="border-l-2 border-accent bg-accent-soft px-4 py-2 text-sm">
+        <p
+          role="status"
+          className="border-l-2 border-accent bg-accent-soft px-4 py-2 text-sm rounded-xl"
+        >
           Saved.
         </p>
       )}
@@ -65,7 +68,7 @@ export function ResourceList({ resource }: { resource: AdminResource }) {
 
       {!rows && !error && <p className="text-sm text-muted">Loading…</p>}
       {rows && rows.length === 0 && (
-        <div className="border border-dashed border-border bg-surface p-8 text-center">
+        <div className="border border-dashed border-border bg-surface p-8 text-center rounded-xl">
           <p className="text-sm text-muted">No {config.plural.toLowerCase()} yet.</p>
           <ButtonLink href={`/admin/${resource}/new`} className="mt-4">
             Add the first {config.singular}
@@ -76,7 +79,7 @@ export function ResourceList({ resource }: { resource: AdminResource }) {
       {rows && rows.length > 0 && (
         <div className="overflow-x-auto border border-border-soft bg-surface">
           <table className="w-full text-left text-sm">
-            <thead className="bg-surface-muted font-mono text-[11px] text-muted uppercase">
+            <thead className="bg-surface-muted text-xs font-medium text-muted">
               <tr>
                 {config.columns.map((c) => (
                   <th key={c.header} className="px-4 py-2.5 font-normal">
