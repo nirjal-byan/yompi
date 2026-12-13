@@ -141,27 +141,9 @@ Add and edit treks, permits, costs, itinerary days, stays and trail conditions a
 
 Production note: `ADMIN_EMAILS` and a real SMTP server must be configured on the server, otherwise nobody can sign in as admin (it fails closed).
 
-## Durations, permits and costs (CSV import, optional)
+## Trek data lives in the database
 
-These come from CSV files you fill in, and every row must have a source name, a source link and a verified date. See `packages/database/data/README.md` for the columns and rules, then:
-
-```powershell
-pnpm db:import-trek-data --dry-run   # validate only
-pnpm db:import-trek-data             # validate, then import (all or nothing; never deletes)
-pnpm db:import-trek-data --prune     # also delete rows that are not in the files
-```
-
-Nothing is imported if any row is invalid. The trail card shows each figure with its source and check date, plus a difficulty estimate computed from altitude, duration and high passes, with its working shown.
-
-## Itineraries, stays and conditions
-
-```powershell
-pnpm db:import-itinerary                           # packages/database/data/itinerary.json
-pnpm db:import-stays-conditions                    # data/stays.json and data/conditions.json
-pnpm db:import-stays-conditions --remove-samples   # delete every sample row before launch
-```
-
-Run the imports after the treks are imported. Each accepts `--dry-run`. Importing overwrites matching rows, including edits made to them in the admin panel. Rows marked as sample data are invented examples and are labelled as such on the site.
+Treks, durations, permits, costs, itineraries, stays and trail conditions are stored in PostgreSQL and served straight from it by the API. There are no JSON or CSV data files in the repository. Add and edit them in the admin panel at **/admin**, where every figure needs a source and a verified date. Back them up with `pg_dump`, along with the uploads folder.
 
 ## Uploaded photos
 
