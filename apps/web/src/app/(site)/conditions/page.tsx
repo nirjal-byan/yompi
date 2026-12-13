@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { isSampleSource } from "@yompi/shared";
+import { MascotSays } from "@/components/shared/mascot";
 import { SampleDataBanner } from "@/components/ui/sample-data-banner";
 import { ConditionsExplorer } from "@/features/conditions/components/conditions-explorer";
-import { getConditions } from "@/features/conditions/services/conditions-api";
+import { getConditions } from "@/services/conditions/conditions";
 import { BreadcrumbTrail } from "@/features/treks/components/breadcrumb-trail";
 
 export const metadata: Metadata = { title: "Trail conditions" };
@@ -14,9 +15,10 @@ async function ConditionList() {
   if (!conditions) return <p className="text-muted">Conditions could not be loaded right now.</p>;
   if (conditions.length === 0) {
     return (
-      <p className="border border-border-soft bg-surface p-6 text-base font-semibold rounded-xl">
-        No data currently, Coming soon!
-      </p>
+      <MascotSays pose="scout" title="No data currently, Coming soon!">
+        I&apos;m still scouting the trails. Until then, confirm conditions locally before you set
+        off.
+      </MascotSays>
     );
   }
 

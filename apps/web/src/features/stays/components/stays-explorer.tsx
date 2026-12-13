@@ -1,5 +1,6 @@
 "use client";
 
+import { MascotSays } from "@/components/shared/mascot";
 import { useMemo, useState } from "react";
 import type { StayInfo, StayTier } from "@yompi/shared";
 import { Select } from "@/components/ui/select";
@@ -58,9 +59,9 @@ export function StaysExplorer({ stays }: { stays: StayInfo[] }) {
       </p>
 
       {visible.length === 0 ? (
-        <p className="border border-border-soft bg-surface p-6 text-sm text-muted rounded-xl">
-          No stays match these filters.
-        </p>
+        <MascotSays pose="think" title="No stays match those filters.">
+          Try a different trek or comfort level and I&apos;ll sniff out more.
+        </MascotSays>
       ) : (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((stay) => (

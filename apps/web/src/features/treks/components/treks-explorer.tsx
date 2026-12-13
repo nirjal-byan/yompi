@@ -1,5 +1,6 @@
 "use client";
 
+import { MascotSays } from "@/components/shared/mascot";
 import Image from "next/image";
 import type { TrekSummary } from "@yompi/shared";
 import type { TrekImage } from "../lib/trek-image";
@@ -50,9 +51,9 @@ export function TreksExplorer({ treks, images }: TreksExplorerProps) {
         <CompareTray treks={comparedTreks} onRemove={compare.toggle} onClear={compare.clear} />
 
         {filtered.length === 0 && (
-          <p className="rounded-2xl border border-border-soft p-8 text-center text-sm text-muted">
-            No treks match these filters. Try widening them or reset.
-          </p>
+          <MascotSays pose="think" title="No treks match those filters.">
+            Try widening them, or reset to see every trek.
+          </MascotSays>
         )}
 
         {filtered.length > 0 && (
