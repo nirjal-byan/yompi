@@ -3,14 +3,14 @@ import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
 const variants = {
-  primary: "bg-primary text-foreground hover:bg-primary-hover",
-  dark: "bg-foreground text-background hover:opacity-90",
+  primary: "bg-foreground text-background hover:bg-foreground/85 border-foreground",
+  dark: "bg-foreground text-background hover:bg-foreground/85 border-foreground",
   outline: "bg-surface text-foreground hover:bg-surface-muted",
   soft: "bg-surface-muted text-foreground hover:bg-border-soft border-transparent",
 } as const;
 
 const base =
-  "inline-flex h-11 items-center justify-center gap-2 border border-border px-5 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-border px-5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
 type Variant = keyof typeof variants;
 

@@ -2,16 +2,16 @@
 
 :root {
   --background: #ffffff;
-  --surface: #fffdf8;
-  --surface-muted: #f0e9dd;
-  --foreground: #3b2a26;
-  --muted: #6b625a;
-  --border: #3b2a26;
-  --border-soft: #e2dccf;
-  --primary: #ffb43e;
-  --primary-hover: #f5a524;
-  --accent: #2f5d3a;
-  --accent-soft: #e4ebdd;
+  --surface: #ffffff;
+  --surface-muted: #f4f4f2;
+  --foreground: #1b1b1b;
+  --muted: #5b5f63;
+  --border: #c9cdd0;
+  --border-soft: #e6e8ea;
+  --primary: #34e0a1;
+  --primary-hover: #22cf90;
+  --accent: #0b6e4f;
+  --accent-soft: #e5f4ed;
 }
 
 @theme inline {
@@ -28,7 +28,7 @@
   --color-accent-soft: var(--accent-soft);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-  --font-display: var(--font-pixel);
+  --font-display: var(--font-geist-sans);
 }
 
 body {
