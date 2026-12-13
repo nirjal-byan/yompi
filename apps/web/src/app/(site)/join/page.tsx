@@ -14,13 +14,12 @@ export default function JoinPage() {
         className="relative hidden h-full overflow-hidden border border-border lg:block"
       >
         <Image
-          src="/brand/join-scene.png"
+          src="/brand/join-mountains.jpg"
           alt=""
           fill
           priority
-          unoptimized
           sizes="(min-width: 1024px) 560px, 0px"
-          className="object-cover object-bottom [image-rendering:pixelated]"
+          className="object-cover object-center"
         />
         <div className="relative flex h-full flex-col justify-between p-6">
           <div className="border border-border bg-surface p-6 rounded-xl">
