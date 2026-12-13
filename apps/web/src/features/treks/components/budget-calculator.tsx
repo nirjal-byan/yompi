@@ -104,7 +104,7 @@ export function BudgetCalculator({ trek }: { trek: TrekInfo }) {
           ))}
         </ul>
         <div className="border-t border-border-soft pt-3" aria-live="polite">
-          <p className="font-mono text-[10px] text-muted uppercase">Estimated total</p>
+          <p className="text-xs font-medium text-muted">Estimated total</p>
           <p className="font-display text-3xl font-semibold">{formatNpr(budget.totalNpr)}</p>
           <p className="text-sm text-muted">{formatNpr(budget.perPersonNpr)} per person</p>
         </div>

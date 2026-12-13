@@ -16,9 +16,9 @@ export function CompareTray({ treks, onRemove, onClear }: CompareTrayProps) {
   return (
     <section
       aria-label="Trails to compare"
-      className="flex flex-wrap items-center gap-3 border border-border bg-surface px-4 py-3"
+      className="flex flex-wrap items-center gap-3 border border-border bg-surface px-4 py-3 rounded-xl"
     >
-      <p className="font-mono text-[10px] text-muted uppercase">
+      <p className="text-xs font-medium text-muted">
         Compare {treks.length}/{MAX_COMPARED_TREKS}
       </p>
       <ul className="flex flex-wrap gap-2">

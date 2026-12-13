@@ -19,7 +19,7 @@ interface TrekFiltersProps {
 function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <fieldset className="flex flex-col gap-3 border-t border-border-soft pt-4">
-      <legend className="font-mono text-[10px] text-muted uppercase">{title}</legend>
+      <legend className="text-xs font-medium text-muted">{title}</legend>
       {children}
     </fieldset>
   );
@@ -61,10 +61,10 @@ export function TrekFilters(props: TrekFiltersProps) {
   return (
     <aside
       aria-label="Filter treks"
-      className="flex flex-col gap-4 border border-border-soft bg-surface p-5 lg:sticky lg:top-24"
+      className="flex flex-col gap-4 rounded-2xl border border-border-soft bg-surface p-5 lg:sticky lg:top-6 lg:self-start"
     >
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-xl font-semibold">Filters</h2>
+        <h2 className="text-lg font-semibold">Filters</h2>
         <div className="flex items-center gap-3">
           <span className="text-xs text-muted" aria-live="polite">
             {resultCount} {resultCount === 1 ? "trek" : "treks"}
@@ -74,7 +74,7 @@ export function TrekFilters(props: TrekFiltersProps) {
             onClick={() => setExpanded((current) => !current)}
             aria-expanded={expanded}
             aria-controls="trek-filter-fields"
-            className="border border-border-soft px-3 py-1.5 text-sm lg:hidden"
+            className="rounded-full border border-border px-3 py-1.5 text-sm lg:hidden"
           >
             {expanded ? "Hide" : "Show"}
           </button>
@@ -86,17 +86,28 @@ export function TrekFilters(props: TrekFiltersProps) {
         className={cn("flex-col gap-4 lg:flex", expanded ? "flex" : "hidden")}
       >
         <FilterGroup title="Region">
-          {bounds.regions.map((region) => (
-            <label key={region} className="flex items-center gap-2 text-sm">
-              <input
-                type="checkbox"
-                checked={filters.regions.includes(region)}
-                onChange={() => props.onToggleRegion(region)}
-                className="accent-foreground"
-              />
-              {region}
-            </label>
-          ))}
+          <div className="flex flex-wrap gap-2">
+            {bounds.regions.map((region) => {
+              const active = filters.regions.includes(region);
+
+              return (
+                <button
+                  key={region}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => props.onToggleRegion(region)}
+                  className={cn(
+                    "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
+                    active
+                      ? "border-foreground bg-foreground text-background"
+                      : "border-border bg-surface hover:bg-surface-muted",
+                  )}
+                >
+                  {region}
+                </button>
+              );
+            })}
+          </div>
         </FilterGroup>
 
         {bounds.maxCostNpr > 0 && (

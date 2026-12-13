@@ -5,7 +5,7 @@ import { formatDays, formatMetres, formatRoute } from "../lib/format";
 function Fact({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex justify-between gap-4 text-sm">
-      <dt className="font-mono text-[10px] text-muted uppercase">{label}</dt>
+      <dt className="text-xs font-medium text-muted">{label}</dt>
       <dd className="text-right font-semibold">{value}</dd>
     </div>
   );
@@ -15,9 +15,9 @@ export function TrekFactsCard({ trek }: { trek: TrekSummary }) {
   const route = formatRoute(trek);
 
   return (
-    <aside className="flex flex-col gap-5 border border-border bg-surface p-6">
+    <aside className="flex flex-col gap-5 border border-border bg-surface p-6 rounded-xl">
       <div>
-        <p className="font-mono text-[10px] text-accent uppercase">Your next adventure</p>
+        <p className="text-xs font-medium text-accent">Your next adventure</p>
         <p className="mt-2 font-display text-3xl leading-tight font-semibold">
           A small step. An enormous view.
         </p>

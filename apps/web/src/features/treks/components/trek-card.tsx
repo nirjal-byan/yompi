@@ -1,35 +1,69 @@
+import Link from "next/link";
 import type { TrekSummary } from "@yompi/shared";
+import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { formatDays, formatEstimate, formatMetres, formatRoute } from "../lib/format";
+import type { TrekImage } from "../lib/trek-image";
+import { TrekPhoto } from "./trek-photo";
 
 interface TrekCardProps {
   trek: TrekSummary;
-  selected: boolean;
-  onSelect: () => void;
+  image: TrekImage | null;
+  comparing: boolean;
+  compareFull: boolean;
+  onToggleCompare: () => void;
 }
 
-export function TrekCard({ trek, selected, onSelect }: TrekCardProps) {
+export function TrekCard({ trek, image, comparing, compareFull, onToggleCompare }: TrekCardProps) {
   const route = formatRoute(trek);
   const estimate = formatEstimate(trek);
   const facts = [formatDays(trek), trek.highestPointM && formatMetres(trek.highestPointM)];
 
   return (
-    <button
-      type="button"
-      onClick={onSelect}
-      aria-pressed={selected}
-      className={cn(
-        "flex h-[230px] w-full flex-col overflow-hidden gap-2 border bg-surface p-5 text-left transition-colors hover:bg-surface-muted",
-        selected ? "border-foreground" : "border-border-soft",
-      )}
-    >
-      <span className="font-mono text-[10px] text-accent uppercase">{trek.region}</span>
-      <h3 className="line-clamp-2 font-display text-2xl font-semibold">{trek.name}</h3>
-      {route && <p className="truncate text-sm text-muted">{route}</p>}
-      <p className="mt-auto flex flex-col gap-1 pt-4 text-sm">
-        <span className="text-muted">{facts.filter(Boolean).join(" / ")}</span>
-        {estimate && <span className="font-semibold">{estimate}</span>}
-      </p>
-    </button>
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-border-soft bg-surface transition-shadow hover:shadow-lg">
+      <div className="relative">
+        <TrekPhoto
+          image={image}
+          alt={`${trek.name} landscape`}
+          className="aspect-[4/3] min-h-0 rounded-none border-0"
+        />
+        <button
+          type="button"
+          onClick={onToggleCompare}
+          disabled={!comparing && compareFull}
+          aria-pressed={comparing}
+          className={cn(
+            "absolute top-3 right-3 z-10 h-8 rounded-full px-3 text-xs font-semibold shadow-sm transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+            comparing
+              ? "bg-foreground text-background"
+              : "bg-white text-foreground hover:bg-surface-muted",
+          )}
+        >
+          {comparing ? "✓ Added" : "+ Compare"}
+        </button>
+      </div>
+
+      <div className="flex flex-1 flex-col gap-1.5 p-4">
+        <p className="text-xs font-semibold text-accent">{trek.region}</p>
+        <h3 className="line-clamp-2 text-lg leading-snug font-semibold">
+          <Link href={`/treks/${trek.slug}`} className="after:absolute after:inset-0">
+            {trek.name}
+          </Link>
+        </h3>
+        {route && <p className="truncate text-sm text-muted">{route}</p>}
+        <p className="text-sm text-muted">{facts.filter(Boolean).join(" · ")}</p>
+
+        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
+          <p className="text-sm font-semibold">{estimate}</p>
+          <ButtonLink
+            href={`/treks/${trek.slug}`}
+            variant="dark"
+            className="relative z-10 h-9 shrink-0 px-4 whitespace-nowrap"
+          >
+            View trek
+          </ButtonLink>
+        </div>
+      </div>
+    </article>
   );
 }

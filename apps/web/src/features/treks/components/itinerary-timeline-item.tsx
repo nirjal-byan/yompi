@@ -37,14 +37,14 @@ function Details({ step }: { step: JourneyStep }) {
     <div className="flex flex-col gap-3 border-t border-border-soft px-4 py-3 text-sm">
       {step.hoursText && (
         <p>
-          <span className="font-mono text-[10px] text-muted uppercase">Time</span>{" "}
+          <span className="text-xs font-medium text-muted">Time</span>{" "}
           <span className="font-semibold">{step.hoursText}</span>
         </p>
       )}
 
       {step.stays.length > 0 && (
         <div>
-          <p className="font-mono text-[10px] text-muted uppercase">Places to stay</p>
+          <p className="text-xs font-medium text-muted">Places to stay</p>
           <ul className="mt-1 flex flex-col gap-0.5">
             {step.stays.map((stay) => (
               <li key={stay.name}>
@@ -107,7 +107,7 @@ export function ItineraryTimelineItem({
           className="flex w-full items-start justify-between gap-3 px-4 py-3 text-left hover:bg-surface-muted"
         >
           <span className="flex min-w-0 flex-col gap-1">
-            <span className="font-mono text-[10px] text-accent uppercase">
+            <span className="text-xs font-medium text-accent">
               Day {step.dayNumber}
               {isTransfer ? " · Getting there" : ""}
             </span>
@@ -115,7 +115,7 @@ export function ItineraryTimelineItem({
             <span className="text-sm text-muted">{routeText(step)}</span>
             {step.overnightPlace && (
               <span className="text-sm">
-                <span className="font-mono text-[10px] text-muted uppercase">Sleep</span>{" "}
+                <span className="text-xs font-medium text-muted">Sleep</span>{" "}
                 <span className="font-semibold">{step.overnightPlace}</span>
                 {step.overnightElevationM ? ` · ${formatMetres(step.overnightElevationM)}` : ""}
               </span>

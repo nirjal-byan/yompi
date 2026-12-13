@@ -48,8 +48,8 @@ export function ElevationStrip({ steps, activeKey, onSelect }: ElevationStripPro
   const area = `${points[0].x},100 ${line} ${points[points.length - 1].x},100`;
 
   return (
-    <figure className="flex flex-col gap-2 border border-border-soft bg-surface p-4">
-      <figcaption className="font-mono text-[10px] text-muted uppercase">
+    <figure className="flex flex-col gap-2 border border-border-soft bg-surface p-4 rounded-xl">
+      <figcaption className="text-xs font-medium text-muted">
         Where you sleep, by height. Tap a point to jump to that day.
       </figcaption>
       <div className="relative h-32">

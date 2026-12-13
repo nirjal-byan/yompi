@@ -79,10 +79,7 @@ export function CompareTable({ treks }: { treks: ComparedTrek[] }) {
         <tbody>
           {ROWS.map((row) => (
             <tr key={row.label} className="border-b border-border-soft last:border-b-0">
-              <th
-                scope="row"
-                className="p-4 align-top font-mono text-[10px] font-normal text-muted uppercase"
-              >
+              <th scope="row" className="p-4 align-top text-xs font-medium font-normal text-muted">
                 {row.label}
               </th>
               {treks.map((trek) => (

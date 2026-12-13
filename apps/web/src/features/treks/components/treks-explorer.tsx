@@ -8,7 +8,6 @@ import { useTrekFilters } from "../hooks/use-trek-filters";
 import { CompareTray } from "./compare-tray";
 import { TrekCard } from "./trek-card";
 import { TrekFilters } from "./trek-filters";
-import { PREVIEW_HEIGHT_CLASS, TrekPreview } from "./trek-preview";
 
 interface TreksExplorerProps {
   treks: TrekSummary[];
@@ -17,7 +16,7 @@ interface TreksExplorerProps {
 
 function PreparationNote() {
   return (
-    <div className="flex items-center gap-4 bg-accent-soft px-6 py-4">
+    <div className="flex items-center gap-4 rounded-2xl bg-accent-soft px-6 py-4">
       <Image src="/brand/yompi-mark.png" alt="" width={44} height={40} />
       <div>
         <p className="text-sm font-semibold">A little preparation goes a long way.</p>
@@ -31,7 +30,7 @@ function PreparationNote() {
 }
 
 export function TreksExplorer({ treks, images }: TreksExplorerProps) {
-  const { bounds, filters, filtered, selected, select, ...actions } = useTrekFilters(treks);
+  const { bounds, filters, filtered, ...actions } = useTrekFilters(treks);
   const compare = useCompareSelection();
   const comparedTreks = compare.slugs.flatMap((slug) => treks.filter((trek) => trek.slug === slug));
 
@@ -48,28 +47,13 @@ export function TreksExplorer({ treks, images }: TreksExplorerProps) {
       />
 
       <div className="flex min-w-0 flex-col gap-6">
-        {selected ? (
-          <TrekPreview
-            trek={selected}
-            image={images[selected.slug] ?? null}
-            comparing={compare.has(selected.slug)}
-            compareFull={compare.isFull}
-            onToggleCompare={() => compare.toggle(selected.slug)}
-          />
-        ) : (
-          <div
-            className={`flex items-center justify-center border border-border-soft bg-surface p-6 text-sm text-muted ${PREVIEW_HEIGHT_CLASS}`}
-          >
-            No treks match these filters. Try widening them or reset.
-          </div>
-        )}
-
         <CompareTray treks={comparedTreks} onRemove={compare.toggle} onClear={compare.clear} />
 
-        <div className="flex flex-col gap-1">
-          <h2 className="font-display text-3xl font-semibold">Pick your trail</h2>
-          <p className="text-sm text-muted">Compare the challenge, not just the view.</p>
-        </div>
+        {filtered.length === 0 && (
+          <p className="rounded-2xl border border-border-soft p-8 text-center text-sm text-muted">
+            No treks match these filters. Try widening them or reset.
+          </p>
+        )}
 
         {filtered.length > 0 && (
           <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -77,8 +61,10 @@ export function TreksExplorer({ treks, images }: TreksExplorerProps) {
               <li key={trek.slug}>
                 <TrekCard
                   trek={trek}
-                  selected={trek.slug === selected?.slug}
-                  onSelect={() => select(trek.slug)}
+                  image={images[trek.slug] ?? null}
+                  comparing={compare.has(trek.slug)}
+                  compareFull={compare.isFull}
+                  onToggleCompare={() => compare.toggle(trek.slug)}
                 />
               </li>
             ))}

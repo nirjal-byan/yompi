@@ -33,7 +33,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 function SidePanel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="flex flex-col gap-3 border border-border-soft bg-surface p-5">
+    <section className="flex flex-col gap-3 border border-border-soft bg-surface p-5 rounded-xl">
       <h2 className="font-display text-xl font-semibold">{title}</h2>
       {children}
     </section>
@@ -42,8 +42,8 @@ function SidePanel({ title, children }: { title: string; children: React.ReactNo
 
 function GlanceCard({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex flex-col gap-1 border border-border-soft bg-surface p-4">
-      <span className="font-mono text-[10px] text-muted uppercase">{label}</span>
+    <div className="flex flex-col gap-1 border border-border-soft bg-surface p-4 rounded-xl">
+      <span className="text-xs font-medium text-muted">{label}</span>
       <span className="text-base font-semibold">{value}</span>
     </div>
   );
@@ -93,6 +93,7 @@ export function TrekDetail({ trek, info, itinerary, conditions, image }: TrekDet
             image={image}
             alt={`${trek.name} landscape`}
             caption={`Photo illustration · ${trek.region}`}
+            priority
             className="min-h-[260px]"
           />
 
