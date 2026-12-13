@@ -8,7 +8,7 @@ import { NavbarActions } from "./navbar-actions";
 
 export function Navbar() {
   return (
-    <header className="relative border-b border-border-soft bg-background">
+    <header className="relative z-30 border-b border-border-soft bg-background">
       <div className="mx-auto flex h-[72px] w-full max-w-[1200px] items-center justify-between gap-3 px-4 sm:gap-6 sm:px-6">
         <Brand />
 

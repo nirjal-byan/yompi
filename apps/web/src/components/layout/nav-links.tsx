@@ -15,8 +15,9 @@ export function NavLinks() {
           key={href}
           href={href}
           className={cn(
-            "px-4 py-2 text-sm transition-colors hover:bg-surface-muted",
-            isNavItemActive(pathname, href) && "bg-primary/30 font-medium",
+            "rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-surface-muted",
+            isNavItemActive(pathname, href) &&
+              "bg-surface-muted underline decoration-2 underline-offset-8",
           )}
         >
           {label}
