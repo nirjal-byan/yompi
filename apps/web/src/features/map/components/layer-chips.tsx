@@ -2,7 +2,6 @@ import { cn } from "@/lib/cn";
 import { type FeatureLayerKey, areAllFeaturesShown } from "../lib/engine/layers";
 import type { LayerCounts } from "../lib/layer-counts";
 import type { MapLayers } from "../lib/map-engine";
-import { LayerIcon } from "./layer-icons";
 
 const FEATURE_CHIPS: Array<{ key: FeatureLayerKey; label: string }> = [
   { key: "treks", label: "Treks" },
@@ -63,7 +62,6 @@ export function LayerChips({ layers, counts, showTreks, onToggle, onShowAll }: L
         onClick={onShowAll}
         className={cn(CHIP_CLASS, showingAll ? CHIP_ACTIVE_CLASS : CHIP_IDLE_CLASS)}
       >
-        <LayerIcon name="all" active={showingAll} />
         All
       </button>
 
@@ -78,7 +76,6 @@ export function LayerChips({ layers, counts, showTreks, onToggle, onShowAll }: L
             onClick={() => onToggle(key)}
             className={cn(CHIP_CLASS, active ? CHIP_ACTIVE_CLASS : CHIP_IDLE_CLASS)}
           >
-            <LayerIcon name={key} active={active} />
             {label}
             <Count value={counts[key]} active={active} />
           </button>
