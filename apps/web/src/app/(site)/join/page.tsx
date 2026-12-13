@@ -23,10 +23,8 @@ export default function JoinPage() {
           className="object-cover object-bottom [image-rendering:pixelated]"
         />
         <div className="relative flex h-full flex-col justify-between p-6">
-          <div className="border border-border bg-surface p-6">
-            <p className="font-mono text-[11px] uppercase text-accent">
-              Welcome to your next chapter
-            </p>
+          <div className="border border-border bg-surface p-6 rounded-xl">
+            <p className="text-xs font-medium text-accent">Welcome to your next chapter</p>
             <h2 className="mt-4 font-display text-5xl leading-[1.1] font-semibold">
               A whole world.
               <br />
@@ -36,7 +34,7 @@ export default function JoinPage() {
               Save the places that make you say &ldquo;let&apos;s go.&rdquo;
             </p>
           </div>
-          <p className="border border-border bg-surface px-4 py-3 text-sm">
+          <p className="border border-border bg-surface px-4 py-3 text-sm rounded-xl">
             Your adventure is waiting. I&apos;ll keep your plans safe.
           </p>
         </div>

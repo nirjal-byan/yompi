@@ -21,9 +21,9 @@ export function SavedTrekList({ treks }: { treks: TrekSummary[] }) {
         <li key={trek.slug}>
           <Link
             href={`/treks/${trek.slug}`}
-            className="flex h-full flex-col gap-2 border border-border-soft bg-surface p-5 hover:bg-surface-muted"
+            className="flex h-full flex-col gap-2 border border-border-soft bg-surface p-5 hover:bg-surface-muted rounded-xl"
           >
-            <span className="font-mono text-[10px] text-accent uppercase">{trek.region}</span>
+            <span className="text-xs font-medium text-accent">{trek.region}</span>
             <span className="font-display text-2xl font-semibold">{trek.name}</span>
             <span className="mt-auto pt-3 text-sm text-muted">
               {formatDays(trek)}

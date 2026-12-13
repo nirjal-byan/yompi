@@ -38,7 +38,10 @@ export function JoinForm() {
 
   if (sentTo) {
     return (
-      <div className="flex flex-col gap-4 border border-border bg-surface p-6" role="status">
+      <div
+        className="flex flex-col gap-4 border border-border bg-surface p-6 rounded-xl"
+        role="status"
+      >
         <h2 className="font-display text-2xl">Check your email</h2>
         <p className="text-sm text-muted">
           If <strong className="text-foreground">{sentTo}</strong> can sign in, a link is on its
