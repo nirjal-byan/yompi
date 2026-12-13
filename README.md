@@ -14,14 +14,14 @@ Meet YOMPI, a trekking buddy for Nepal. It's a backpack-wearing rabbit who has r
 
 Instead of a wall of tabs and spreadsheets, you explore Nepal like a game: an interactive map of the real country, with its mountains, trails, villages and gateway towns like Kathmandu and Pokhara. Hop into a region like Annapurna, Everest, Langtang, Manaslu or Mustang, and see what a trek really involves: how hard it is, how many days it takes, which permits you need, where to sleep and what it will cost for your group. Real trails, thoughtful stays and a budget that adds up.
 
-**Where we are:** a working preview. The map, trek pages, itineraries, budget calculator, accounts and admin panel are built. Much of the content is still thin, and some stays and all trail condition reports are clearly labelled sample data. Nothing here is live trail advice.
+**Where we are:** a working preview that still needs more testing. The map, trek pages, itineraries, budget calculator, accounts and admin panel are built, and the site was just redesigned with a cleaner, photo-led look. The new look, the phone layouts, the rivers layer and the map performance on lower-end devices have not been tested thoroughly yet. Much of the content is still thin, and all trail condition reports are still to come. Nothing here is live trail advice.
 
 YOMPI is a full-stack monorepo: Next.js, NestJS, PostgreSQL with PostGIS, and PixiJS for the map.
 
 ## What you can do
 
-- **Explore the map:** a game-style board with trails, lakes, passes and towns, with the 8,000 m peaks highlighted and a fact box for each. Every trek with data on Yompi carries a magenta flag and a "Trek:" label, and the Treks chip shows only those. Layer chips filter by feature type, including rivers.
-- **Pick a trek:** filter by region, price and altitude, preview each one and compare up to three side by side.
+- **Explore the map:** a game-style board with trails, lakes, passes and towns, with the 8,000 m peaks highlighted and a fact box for each. Every trek with data on Yompi carries a magenta flag and a "Trek:" label, and the Treks chip shows only those. Layer chips filter by feature type, including rivers, and the intro card can be closed.
+- **Pick a trek:** browse photo cards, filter by region, price and altitude, open any trek straight from its card and compare up to three side by side.
 - **Plan it:** a day-by-day itinerary starting from Kathmandu or Pokhara, where you sleep each night, permits, difficulty and a group budget calculator.
 - **Check before you go:** stays and trail condition reports.
 - **Keep it:** sign in with an email link and save treks to My adventures.
