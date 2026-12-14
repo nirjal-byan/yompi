@@ -1,6 +1,7 @@
 "use client";
 
 import { useCurrency } from "@/components/shared/currency-provider";
+import { Dropdown } from "@/components/ui/dropdown";
 import { CURRENCIES, type Currency } from "@/lib/currency";
 
 const CURRENCY_LABEL: Record<Currency, string> = {
@@ -8,26 +9,17 @@ const CURRENCY_LABEL: Record<Currency, string> = {
   USD: "USD ($)",
 };
 
+const OPTIONS = CURRENCIES.map((code) => ({ value: code, label: CURRENCY_LABEL[code] }));
+
 export function CurrencySwitcher({ className = "" }: { className?: string }) {
   const { currency, setCurrency, rateAvailable } = useCurrency();
 
   return (
-    <label className={`flex items-center gap-2 text-sm ${className}`}>
-      <span className="sr-only">Currency</span>
-      <select
-        value={currency}
-        onChange={(event) => setCurrency(event.target.value as Currency)}
-        className="h-9 cursor-pointer rounded-full border border-border-soft bg-surface px-3 text-xs font-semibold hover:bg-surface-muted"
-      >
-        {CURRENCIES.map((code) => (
-          <option key={code} value={code}>
-            {CURRENCY_LABEL[code]}
-          </option>
-        ))}
-      </select>
+    <div className={`flex items-center gap-2 ${className}`}>
+      <Dropdown label="Currency" value={currency} options={OPTIONS} onChange={setCurrency} />
       {currency === "USD" && !rateAvailable && (
         <span className="text-xs text-muted">Loading rate…</span>
       )}
-    </label>
+    </div>
   );
 }

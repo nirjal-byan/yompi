@@ -54,14 +54,14 @@ export function TrekCard({ trek, image, comparing, compareFull, onToggleCompare 
         {route && <p className="truncate text-sm text-muted">{route}</p>}
         <p className="text-sm text-muted">{facts.filter(Boolean).join(" · ")}</p>
 
-        <div className="mt-auto flex items-end justify-between gap-3 pt-4">
-          <p className="text-sm font-semibold">
+        <div className="mt-auto flex flex-col gap-3 pt-4">
+          <p className="min-h-5 text-sm font-semibold">
             {estimate && <TrekEstimate estimate={estimate} />}
           </p>
           <ButtonLink
             href={`/treks/${trek.slug}`}
             variant="dark"
-            className="relative z-10 h-9 shrink-0 px-4 whitespace-nowrap"
+            className="relative z-10 h-10 w-full whitespace-nowrap"
           >
             View trek
           </ButtonLink>
