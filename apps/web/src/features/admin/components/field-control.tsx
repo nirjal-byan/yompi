@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { Dropdown } from "@/components/ui/dropdown";
+import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { type FieldDef, todayIso } from "../config";
 import type { FormValue, TrekOption } from "../lib/form-values";
@@ -37,14 +38,16 @@ function OptionSelect({
   "aria-invalid"?: boolean;
 }) {
   return (
-    <Select {...attributes} value={value} onChange={(event) => onChange(event.target.value)}>
-      <option value="">{emptyLabel}</option>
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </Select>
+    <Dropdown
+      variant="field"
+      id={attributes.id}
+      label={attributes.name}
+      invalid={attributes["aria-invalid"]}
+      value={value}
+      placeholder={emptyLabel}
+      options={[{ value: "", label: emptyLabel }, ...options]}
+      onChange={onChange}
+    />
   );
 }
 
@@ -73,14 +76,12 @@ function TrekCheckboxes({
         <p className="text-sm text-muted">Add a trek first, then come back to link it.</p>
       )}
       {treks.map((trek) => (
-        <label key={trek.slug} className="flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={selected.includes(trek.slug)}
-            onChange={() => toggle(trek.slug)}
-          />
-          {trek.name}
-        </label>
+        <Switch
+          key={trek.slug}
+          label={trek.name}
+          checked={selected.includes(trek.slug)}
+          onChange={() => toggle(trek.slug)}
+        />
       ))}
     </div>
   );

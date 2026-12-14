@@ -6,7 +6,7 @@ const variants = {
   primary: "bg-foreground text-background hover:bg-foreground/85 border-foreground",
   dark: "bg-foreground text-background hover:bg-foreground/85 border-foreground",
   outline: "bg-surface text-foreground hover:bg-surface-muted",
-  soft: "bg-surface-muted text-foreground hover:bg-border-soft border-transparent",
+  soft: "bg-surface text-foreground hover:border-foreground",
 } as const;
 
 const base =

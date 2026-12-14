@@ -13,26 +13,36 @@ interface DropdownProps<T extends string> {
   value: T;
   options: Array<DropdownOption<T>>;
   onChange: (value: T) => void;
+  variant?: "pill" | "field";
   align?: "left" | "right";
+  placeholder?: string;
+  id?: string;
+  invalid?: boolean;
   className?: string;
 }
+
+const TRIGGER_CLASS = {
+  pill: "h-10 rounded-full border-border-soft px-4 font-semibold hover:bg-surface-muted",
+  field: "h-12 w-full justify-between rounded-lg border-border px-3 hover:border-foreground",
+} as const;
 
 export function Dropdown<T extends string>({
   label,
   value,
   options,
   onChange,
+  variant = "pill",
   align = "right",
+  placeholder = "Select",
+  id,
+  invalid,
   className,
 }: DropdownProps<T>) {
   const listId = useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  const selectedIndex = Math.max(
-    0,
-    options.findIndex((option) => option.value === value),
-  );
-  const [activeIndex, setActiveIndex] = useState(selectedIndex);
+  const selectedIndex = options.findIndex((option) => option.value === value);
+  const [activeIndex, setActiveIndex] = useState(Math.max(0, selectedIndex));
 
   useEffect(() => {
     if (!open) return;
@@ -46,7 +56,7 @@ export function Dropdown<T extends string>({
   }, [open]);
 
   function openMenu() {
-    setActiveIndex(selectedIndex);
+    setActiveIndex(Math.max(0, selectedIndex));
     setOpen(true);
   }
 
@@ -56,8 +66,7 @@ export function Dropdown<T extends string>({
   }
 
   function onKeyDown(event: KeyboardEvent) {
-    if (event.key === "Escape") return setOpen(false);
-    if (event.key === "Tab") return setOpen(false);
+    if (event.key === "Escape" || event.key === "Tab") return setOpen(false);
     if (!["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key)) return;
     event.preventDefault();
 
@@ -69,23 +78,35 @@ export function Dropdown<T extends string>({
   }
 
   return (
-    <div ref={rootRef} className={cn("relative", className)} onKeyDown={onKeyDown}>
+    <div
+      ref={rootRef}
+      className={cn("relative", variant === "field" && "w-full", className)}
+      onKeyDown={onKeyDown}
+    >
       <button
+        id={id}
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={listId}
         aria-label={label}
         onClick={() => (open ? setOpen(false) : openMenu())}
-        className="flex h-10 items-center gap-2 rounded-full border border-border-soft bg-surface px-4 text-sm font-semibold transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className={cn(
+          "flex items-center gap-2 border bg-surface text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+          TRIGGER_CLASS[variant],
+          invalid && "border-red-600",
+          open && variant === "field" && "border-foreground",
+        )}
       >
-        {options[selectedIndex].label}
+        <span className={cn("truncate", selectedIndex < 0 && "text-muted")}>
+          {selectedIndex >= 0 ? options[selectedIndex].label : placeholder}
+        </span>
         <svg
           viewBox="0 0 12 12"
           width="12"
           height="12"
           aria-hidden
-          className={cn("transition-transform", open && "rotate-180")}
+          className={cn("shrink-0 transition-transform", open && "rotate-180")}
         >
           <path d="M2 4.5l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.8" />
         </svg>
@@ -97,8 +118,8 @@ export function Dropdown<T extends string>({
           role="listbox"
           aria-label={label}
           className={cn(
-            "mascot-pop absolute top-full z-50 mt-2 min-w-40 overflow-hidden rounded-2xl border border-border-soft bg-surface p-1.5 shadow-lg",
-            align === "right" ? "right-0" : "left-0",
+            "mascot-pop absolute top-full z-50 mt-2 max-h-64 min-w-40 overflow-y-auto rounded-2xl border border-border-soft bg-surface p-1.5 shadow-lg",
+            variant === "field" ? "inset-x-0" : align === "right" ? "right-0" : "left-0",
           )}
         >
           {options.map((option, index) => (
@@ -116,7 +137,7 @@ export function Dropdown<T extends string>({
             >
               {option.label}
               {option.value === value && (
-                <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden>
+                <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden className="shrink-0">
                   <path
                     d="M2 6.5l2.5 2.5L10 3"
                     fill="none"

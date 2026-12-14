@@ -3,10 +3,15 @@
 import { useMemo, useState } from "react";
 import type { AccommodationTier, TrekInfo } from "@yompi/shared";
 import { Field, Input } from "@/components/ui/input";
-import { Select } from "@/components/ui/select";
+import { Dropdown } from "@/components/ui/dropdown";
+import { Switch } from "@/components/ui/switch";
 import { calculateBudget, type BudgetInput } from "../lib/budget";
 import { Money } from "@/components/shared/money";
 import { TIER_LABEL } from "../lib/tiers";
+
+const TIER_OPTIONS = (Object.entries(TIER_LABEL) as Array<[AccommodationTier, string]>).map(
+  ([value, label]) => ({ value, label }),
+);
 
 const MAX_GROUP_SIZE = 30;
 const MAX_PORTERS = 20;
@@ -59,17 +64,14 @@ export function BudgetCalculator({ trek }: { trek: TrekInfo }) {
           />
         </Field>
         <Field label="Lodging" htmlFor="budget-tier">
-          <Select
+          <Dropdown
             id="budget-tier"
+            variant="field"
+            label="Lodging"
             value={input.tier}
-            onChange={(event) => update({ tier: event.target.value as AccommodationTier })}
-          >
-            {Object.entries(TIER_LABEL).map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Select>
+            options={TIER_OPTIONS}
+            onChange={(tier) => update({ tier })}
+          />
         </Field>
         <Field label="Porters" htmlFor="budget-porters">
           <Input
@@ -81,15 +83,12 @@ export function BudgetCalculator({ trek }: { trek: TrekInfo }) {
             onChange={(event) => update({ porters: clamp(+event.target.value, 0, MAX_PORTERS) })}
           />
         </Field>
-        <label className="col-span-2 flex items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={input.includeGuide}
-            onChange={(event) => update({ includeGuide: event.target.checked })}
-            className="accent-foreground"
-          />
-          Hire a guide
-        </label>
+        <Switch
+          className="col-span-2"
+          label="Hire a guide"
+          checked={input.includeGuide}
+          onChange={(includeGuide) => update({ includeGuide })}
+        />
       </div>
 
       <div className="flex flex-col gap-3">

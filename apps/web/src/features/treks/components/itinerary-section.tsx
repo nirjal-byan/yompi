@@ -2,11 +2,14 @@
 
 import { useMemo, useState } from "react";
 import type { CityTransferInfo, ItineraryDayInfo } from "@yompi/shared";
-import { Select } from "@/components/ui/select";
+import { Dropdown } from "@/components/ui/dropdown";
+import { Switch } from "@/components/ui/switch";
 import { buildJourney, gatewayCity } from "../lib/journey";
 import { START_CITIES, type StartCity } from "../lib/start-cities";
 import { ElevationStrip } from "./elevation-strip";
 import { ItineraryTimelineItem } from "./itinerary-timeline-item";
+
+const CITY_OPTIONS = START_CITIES.map(({ value, label }) => ({ value, label }));
 
 const FALLBACK_CITY: StartCity = "KATHMANDU";
 
@@ -51,30 +54,28 @@ export function ItinerarySection({
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <label className="flex flex-col gap-1 text-sm font-semibold sm:w-64">
+        <div className="flex flex-col gap-1 text-sm font-semibold sm:w-64">
           Where are you starting from?
-          <Select value={start} onChange={(event) => setStart(event.target.value as StartCity)}>
-            {START_CITIES.map(({ value, label }) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </label>
+          <Dropdown
+            variant="field"
+            label="Starting city"
+            value={start}
+            options={CITY_OPTIONS}
+            onChange={setStart}
+          />
+        </div>
         <div className="flex flex-col items-end gap-1">
           <p className="text-sm text-muted" aria-live="polite">
             {journey.length} days in total
             {transferDays > 0 ? `, including ${transferDays} for getting there and back` : ""}
           </p>
-          <button
-            type="button"
-            onClick={() =>
-              setOpenKeys(allOpen ? new Set() : new Set(journey.map((step) => step.key)))
+          <Switch
+            label="Expand all days"
+            checked={allOpen}
+            onChange={(open) =>
+              setOpenKeys(open ? new Set(journey.map((step) => step.key)) : new Set())
             }
-            className="text-sm underline"
-          >
-            {allOpen ? "Collapse all days" : "Expand all days"}
-          </button>
+          />
         </div>
       </div>
 
