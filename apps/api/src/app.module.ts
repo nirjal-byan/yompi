@@ -12,6 +12,7 @@ import { ConditionsModule } from "./modules/conditions/conditions.module.js";
 import { TrekPhotosModule } from "./modules/trek-photos/trek-photos.module.js";
 import { SavedTreksModule } from "./modules/saved-treks/saved-treks.module.js";
 import { StaysModule } from "./modules/stays/stays.module.js";
+import { ReferenceDataModule } from "./modules/reference-data/reference-data.module.js";
 import { HealthModule } from "./modules/health/health.module.js";
 
 @Module({
@@ -26,6 +27,7 @@ import { HealthModule } from "./modules/health/health.module.js";
     AdminModule,
     GeoModule,
     StaysModule,
+    ReferenceDataModule,
     SavedTreksModule,
     TrekPhotosModule,
     ConditionsModule,

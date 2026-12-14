@@ -1,5 +1,10 @@
-import type { ItineraryDayInfo, ItineraryStay, SourceCitation } from "@yompi/shared";
-import { CITY_TRANSFER, START_CITIES, type StartCity } from "../data/city-transfers";
+import type {
+  CityTransferInfo,
+  ItineraryDayInfo,
+  ItineraryStay,
+  SourceCitation,
+} from "@yompi/shared";
+import { START_CITIES, type StartCity } from "./start-cities";
 
 export interface JourneyStep {
   key: string;
@@ -13,7 +18,7 @@ export interface JourneyStep {
   hoursText: string | null;
   notes: string | null;
   stays: ItineraryStay[];
-  source: SourceCitation;
+  source: SourceCitation | null;
 }
 
 const normalise = (place: string) => place.trim().toLowerCase();
@@ -30,10 +35,13 @@ export function gatewayCity(days: ItineraryDayInfo[]): StartCity | null {
   return days.length ? cityFromPlace(days[0].fromPlace) : null;
 }
 
-function transferStep(from: StartCity, to: StartCity, sleepsInDestination: boolean): JourneyStep {
-  const options = CITY_TRANSFER.options
-    .map((option) => `${option.mode}: ${option.duration}`)
-    .join("; ");
+function transferStep(
+  from: StartCity,
+  to: StartCity,
+  sleepsInDestination: boolean,
+  transfer: CityTransferInfo,
+): JourneyStep {
+  const options = transfer.options.map((option) => `${option.mode}: ${option.duration}`).join("; ");
 
   return {
     key: `transfer-${from}-${to}`,
@@ -47,7 +55,7 @@ function transferStep(from: StartCity, to: StartCity, sleepsInDestination: boole
     hoursText: null,
     notes: options,
     stays: [],
-    source: CITY_TRANSFER.source,
+    source: transfer.source,
   };
 }
 
@@ -68,16 +76,20 @@ function trekStep(day: ItineraryDayInfo): JourneyStep {
   };
 }
 
-export function buildJourney(days: ItineraryDayInfo[], start: StartCity): JourneyStep[] {
+export function buildJourney(
+  days: ItineraryDayInfo[],
+  start: StartCity,
+  transfer: CityTransferInfo,
+): JourneyStep[] {
   if (days.length === 0) return [];
 
   const first = gatewayCity(days);
   const last = cityFromPlace(days[days.length - 1].toPlace);
   const steps: JourneyStep[] = [];
 
-  if (first && first !== start) steps.push(transferStep(start, first, true));
+  if (first && first !== start) steps.push(transferStep(start, first, true, transfer));
   steps.push(...days.map(trekStep));
-  if (last && last !== start) steps.push(transferStep(last, start, false));
+  if (last && last !== start) steps.push(transferStep(last, start, false, transfer));
 
   return steps.map((step, index) => ({ ...step, dayNumber: index + 1 }));
 }

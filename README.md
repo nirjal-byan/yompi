@@ -143,11 +143,11 @@ Production note: `ADMIN_EMAILS` and a real SMTP server must be configured on the
 
 ## Trek data lives in the database
 
-Treks, durations, permits, costs, itineraries, stays and trail conditions are stored in PostgreSQL and served straight from it by the API. There are no JSON or CSV data files in the repository. Add and edit them in the admin panel at **/admin**, where every figure needs a source and a verified date. Back them up with `pg_dump`, along with the uploads folder.
+Treks, durations, permits, costs, itineraries, stays and trail conditions are stored in PostgreSQL and served straight from it by the API. There are no JSON or CSV data files in the repository. Add and edit them in the admin panel at **/admin**, where every figure needs a source and a verified date. The 8,000 m peak facts, the Kathmandu to Pokhara transfer details and the bundled photo credits are database tables too (`PeakFact`, `CityTransferOption`, `TrekImageCredit`), created and filled by a migration. Back everything up with `pg_dump`, along with the uploads folder.
 
 ## Uploaded photos
 
-Uploads are stored on local disk, outside git, so back that folder up with the database. Hosts without a persistent disk need object storage instead: replace `apps/api/src/modules/trek-photos/photo-storage.ts`. The bundled trek photos in `apps/web/public/treks` come from Wikimedia Commons, and their credits are in `apps/web/src/features/treks/data/trek-images.ts`.
+Uploads are stored on local disk, outside git, so back that folder up with the database. Hosts without a persistent disk need object storage instead: replace `apps/api/src/modules/trek-photos/photo-storage.ts`. The bundled trek photos in `apps/web/public/treks` come from Wikimedia Commons, and their credits are stored in the `TrekImageCredit` table.
 
 ## Prisma commands
 

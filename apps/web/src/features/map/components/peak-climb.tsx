@@ -1,6 +1,4 @@
-import { PEAK_FACTS } from "../data/eight-thousanders";
-import { EVEREST_NAME } from "../lib/engine/constants";
-
+const EVEREST_FALLBACK_M = 8849;
 const WIDTH = 240;
 const HEIGHT = 120;
 const GROUND = 104;
@@ -21,8 +19,15 @@ function mountain(cx: number, rise: number, halfWidth: number, elevationM: numbe
   return { apex, left, right, foot, capReach, at };
 }
 
-export function PeakClimb({ name, elevationM }: { name: string; elevationM: number }) {
-  const everestM = PEAK_FACTS[EVEREST_NAME]?.heightM ?? 8849;
+export function PeakClimb({
+  name,
+  elevationM,
+  everestM = EVEREST_FALLBACK_M,
+}: {
+  name: string;
+  elevationM: number;
+  everestM?: number;
+}) {
   const rise = Math.max(14, (Math.min(elevationM, everestM) / everestM) * MAX_RISE);
   const peak = mountain(150, rise, rise * 0.62, elevationM);
   const ghost = mountain(150, MAX_RISE, MAX_RISE * 0.62, everestM);

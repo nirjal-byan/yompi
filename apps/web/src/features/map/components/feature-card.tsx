@@ -1,5 +1,9 @@
+"use client";
+
 import type { GeoFeature, TrekSummary } from "@yompi/shared";
 import { KIND_LABEL, METERS_TO_FEET } from "../constants";
+import { EVEREST_NAME } from "../lib/engine/constants";
+import { usePeakFacts } from "../hooks/use-peak-facts";
 import { PeakClimb } from "./peak-climb";
 import { PeakFactBox } from "./peak-facts";
 import { TrekLink } from "./trek-link";
@@ -12,6 +16,8 @@ interface FeatureCardProps {
 
 export function FeatureCard({ feature, trek, onClose }: FeatureCardProps) {
   const { kind, name, nameLocal, elevationM, details } = feature.properties;
+  const peakFacts = usePeakFacts();
+  const everestM = peakFacts.find((fact) => fact.name === EVEREST_NAME)?.heightM;
   const mappedKm = typeof details?.computedKm === "number" ? details.computedKm : null;
   const listedKm = typeof details?.osmDistanceKm === "number" ? details.osmDistanceKm : null;
   const partial = mappedKm !== null && listedKm !== null && mappedKm < listedKm * 0.9;
@@ -46,10 +52,16 @@ export function FeatureCard({ feature, trek, onClose }: FeatureCardProps) {
       )}
 
       {kind === "PEAK" && elevationM !== null && elevationM > 0 && (
-        <PeakClimb name={name} elevationM={elevationM} />
+        <PeakClimb name={name} elevationM={elevationM} everestM={everestM} />
       )}
 
-      {kind === "PEAK" && <PeakFactBox name={name} mapElevationM={elevationM} />}
+      {kind === "PEAK" && (
+        <PeakFactBox
+          name={name}
+          facts={peakFacts.find((fact) => fact.name === name)}
+          mapElevationM={elevationM}
+        />
+      )}
 
       {kind === "TRAIL" && mappedKm !== null && (
         <p className="mt-3 text-sm">

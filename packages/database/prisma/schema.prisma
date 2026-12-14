@@ -236,6 +236,7 @@ model Trek {
   itinerary     ItineraryDay[]
   savedBy       SavedTrek[]
   photo         TrekPhoto?
+  imageCredit   TrekImageCredit?
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
 }
@@ -361,4 +362,41 @@ model TrekPhoto {
   licenseUrl String?
   sourceUrl  String?
   updatedAt  DateTime @updatedAt
+}
+
+model TrekImageCredit {
+  trekId     String   @id
+  trek       Trek     @relation(fields: [trekId], references: [id], onDelete: Cascade)
+  author     String
+  license    String
+  licenseUrl String?
+  sourceUrl  String?
+  updatedAt  DateTime @default(now()) @updatedAt
+}
+
+model PeakFact {
+  id                        String   @id @default(uuid())
+  name                      String   @unique
+  heightM                   Int
+  worldRank                 Int
+  borders                   String
+  firstAscentDate           String
+  firstAscentClimbers       String
+  firstWinterAscentDate     String?
+  firstWinterAscentClimbers String?
+  sourceName                String
+  sourceUrl                 String
+  verifiedAt                DateTime
+  updatedAt                 DateTime @default(now()) @updatedAt
+}
+
+model CityTransferOption {
+  id         String   @id @default(uuid())
+  mode       String
+  duration   String
+  sortOrder  Int
+  sourceName String
+  sourceUrl  String
+  verifiedAt DateTime
+  updatedAt  DateTime @default(now()) @updatedAt
 }

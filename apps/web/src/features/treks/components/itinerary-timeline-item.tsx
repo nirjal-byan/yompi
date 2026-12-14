@@ -57,7 +57,7 @@ function Details({ step }: { step: JourneyStep }) {
       )}
 
       {step.notes && <p className="text-muted">{step.notes}</p>}
-      <SourceNote source={step.source} />
+      {step.source && <SourceNote source={step.source} />}
     </div>
   );
 }

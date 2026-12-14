@@ -1,10 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { ItineraryDayInfo } from "@yompi/shared";
+import type { CityTransferInfo, ItineraryDayInfo } from "@yompi/shared";
 import { Select } from "@/components/ui/select";
-import { CITY_TRANSFER, START_CITIES, type StartCity } from "../data/city-transfers";
 import { buildJourney, gatewayCity } from "../lib/journey";
+import { START_CITIES, type StartCity } from "../lib/start-cities";
 import { ElevationStrip } from "./elevation-strip";
 import { ItineraryTimelineItem } from "./itinerary-timeline-item";
 
@@ -16,12 +16,18 @@ function scrollToStep(key: string) {
     ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
 }
 
-export function ItinerarySection({ days }: { days: ItineraryDayInfo[] }) {
+export function ItinerarySection({
+  days,
+  transfer,
+}: {
+  days: ItineraryDayInfo[];
+  transfer: CityTransferInfo;
+}) {
   const [start, setStart] = useState<StartCity>(gatewayCity(days) ?? FALLBACK_CITY);
   const [openKeys, setOpenKeys] = useState<Set<string>>(new Set());
   const [activeKey, setActiveKey] = useState<string | null>(null);
 
-  const journey = useMemo(() => buildJourney(days, start), [days, start]);
+  const journey = useMemo(() => buildJourney(days, start, transfer), [days, start, transfer]);
   const transferDays = journey.filter((step) => step.kind === "TRANSFER").length;
   const allOpen = journey.length > 0 && journey.every((step) => openKeys.has(step.key));
 
@@ -87,10 +93,10 @@ export function ItinerarySection({ days }: { days: ItineraryDayInfo[] }) {
         ))}
       </ol>
 
-      {transferDays > 0 && (
+      {transferDays > 0 && transfer.options.length > 0 && (
         <p className="text-xs text-muted">
           Between Kathmandu and Pokhara you can take the{" "}
-          {CITY_TRANSFER.options
+          {transfer.options
             .map((option) => `${option.mode.toLowerCase()} (${option.duration})`)
             .join(" or the ")}
           .

@@ -439,3 +439,28 @@ export interface AdminOverview {
   counts: Record<AdminResource, number>;
   attention: AttentionItem[];
 }
+
+export const EIGHT_THOUSANDERS_TOTAL = 14;
+
+export interface PeakFactInfo {
+  name: string;
+  heightM: number;
+  worldRank: number;
+  borders: string;
+  firstAscent: { date: string; climbers: string };
+  firstWinterAscent: { date: string; climbers: string } | null;
+  source: SourceCitation;
+}
+
+export interface TrekImageCreditInfo {
+  trekSlug: string;
+  author: string;
+  license: string;
+  licenseUrl: string | null;
+  sourceUrl: string | null;
+}
+
+export interface CityTransferInfo {
+  options: Array<{ mode: string; duration: string }>;
+  source: SourceCitation | null;
+}

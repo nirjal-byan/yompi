@@ -1,4 +1,10 @@
-import type { ConditionInfo, ItineraryDayInfo, TrekInfo, TrekSummary } from "@yompi/shared";
+import type {
+  CityTransferInfo,
+  ConditionInfo,
+  ItineraryDayInfo,
+  TrekInfo,
+  TrekSummary,
+} from "@yompi/shared";
 import { TrekReports } from "@/features/conditions/components/trek-reports";
 import { SaveTrekButton } from "@/features/saved-treks/components/save-trek-button";
 import { Tag } from "@/components/ui/tag";
@@ -18,6 +24,7 @@ interface TrekDetailProps {
   trek: TrekSummary;
   info: TrekInfo | null;
   itinerary: ItineraryDayInfo[];
+  transfer: CityTransferInfo;
   conditions: ConditionInfo[] | null;
   image: TrekImage | null;
 }
@@ -58,7 +65,14 @@ function Notice({ title, children }: { title: string; children: React.ReactNode 
   );
 }
 
-export function TrekDetail({ trek, info, itinerary, conditions, image }: TrekDetailProps) {
+export function TrekDetail({
+  trek,
+  info,
+  itinerary,
+  transfer,
+  conditions,
+  image,
+}: TrekDetailProps) {
   const glance = [
     { label: "Duration", value: formatDays(trek) },
     trek.highestPointM && { label: "Highest point", value: formatMetres(trek.highestPointM) },
@@ -108,7 +122,7 @@ export function TrekDetail({ trek, info, itinerary, conditions, image }: TrekDet
 
           <Section title="Itinerary">
             {itinerary.length > 0 ? (
-              <ItinerarySection days={itinerary} />
+              <ItinerarySection days={itinerary} transfer={transfer} />
             ) : (
               <p className="border-l-2 border-border-soft pl-3 text-sm text-muted">
                 No day-by-day plan has been added for this trek yet. We only show itineraries that

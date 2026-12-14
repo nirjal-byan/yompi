@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import type { ItineraryDayInfo } from "@yompi/shared";
 import { buildJourney, cityFromPlace, gatewayCity } from "./journey";
 
+const transfer = {
+  options: [{ mode: "Flight", duration: "25-30 minutes" }],
+  source: null,
+};
+
 const source = {
   name: "Guide",
   url: "https://example.org",
@@ -53,11 +58,14 @@ describe("gatewayCity", () => {
 
 describe("buildJourney", () => {
   it("adds no transfers when starting in the gateway city of a loop", () => {
-    expect(buildJourney(loop, "POKHARA").map((step) => step.kind)).toEqual(["TREK", "TREK"]);
+    expect(buildJourney(loop, "POKHARA", transfer).map((step) => step.kind)).toEqual([
+      "TREK",
+      "TREK",
+    ]);
   });
 
   it("adds a transfer before and after when starting in the other city", () => {
-    const journey = buildJourney(loop, "KATHMANDU");
+    const journey = buildJourney(loop, "KATHMANDU", transfer);
 
     expect(journey.map((step) => step.kind)).toEqual(["TRANSFER", "TREK", "TREK", "TRANSFER"]);
     expect(journey.map((step) => step.dayNumber)).toEqual([1, 2, 3, 4]);
@@ -67,12 +75,12 @@ describe("buildJourney", () => {
   });
 
   it("handles a one-way plan that ends in a different city", () => {
-    expect(buildJourney(oneWay, "KATHMANDU").map((step) => step.kind)).toEqual([
+    expect(buildJourney(oneWay, "KATHMANDU", transfer).map((step) => step.kind)).toEqual([
       "TREK",
       "TREK",
       "TRANSFER",
     ]);
-    expect(buildJourney(oneWay, "POKHARA").map((step) => step.kind)).toEqual([
+    expect(buildJourney(oneWay, "POKHARA", transfer).map((step) => step.kind)).toEqual([
       "TRANSFER",
       "TREK",
       "TREK",
@@ -82,10 +90,10 @@ describe("buildJourney", () => {
   it("adds no transfers when the plan does not start or end in a city", () => {
     const remote = [day(1, "Jumla", "Chere Chaur"), day(2, "Chere Chaur", "Jumla")];
 
-    expect(buildJourney(remote, "KATHMANDU")).toHaveLength(2);
+    expect(buildJourney(remote, "KATHMANDU", transfer)).toHaveLength(2);
   });
 
   it("returns nothing for a trek without itinerary days", () => {
-    expect(buildJourney([], "POKHARA")).toEqual([]);
+    expect(buildJourney([], "POKHARA", transfer)).toEqual([]);
   });
 });

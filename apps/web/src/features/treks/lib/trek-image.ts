@@ -1,11 +1,12 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import type { TrekPhotoInfo } from "@yompi/shared";
+import type { TrekImageCreditInfo, TrekPhotoInfo } from "@yompi/shared";
 import { API_URL } from "@/lib/config";
-import { type ImageCredit, TREK_IMAGE_CREDITS } from "../data/trek-images";
 
 const TREK_IMAGE_DIRECTORY = "treks";
 const FALLBACK_IMAGE_NAME = "hero";
+
+export type ImageCredit = Omit<TrekImageCreditInfo, "trekSlug">;
 
 export interface TrekImage {
   src: string;
@@ -30,12 +31,21 @@ function uploadedImage(photo: TrekPhotoInfo): TrekImage {
   };
 }
 
-export function findTrekImage(slug: string, uploads: TrekPhotoInfo[]): TrekImage | null {
+export function findTrekImage(
+  slug: string,
+  uploads: TrekPhotoInfo[],
+  credits: TrekImageCreditInfo[],
+): TrekImage | null {
   const upload = uploads.find((photo) => photo.trekSlug === slug);
   if (upload) return uploadedImage(upload);
 
   const own = publicImagePath(slug);
-  if (own) return { src: own, credit: TREK_IMAGE_CREDITS[slug] ?? null, uploaded: false };
+  if (own)
+    return {
+      src: own,
+      credit: credits.find((credit) => credit.trekSlug === slug) ?? null,
+      uploaded: false,
+    };
 
   const fallback = publicImagePath(FALLBACK_IMAGE_NAME);
 

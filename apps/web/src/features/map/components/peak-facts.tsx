@@ -1,8 +1,4 @@
-import {
-  EIGHT_THOUSANDER_SOURCE,
-  EIGHT_THOUSANDERS_TOTAL,
-  PEAK_FACTS,
-} from "../data/eight-thousanders";
+import { EIGHT_THOUSANDERS_TOTAL, type PeakFactInfo } from "@yompi/shared";
 import { EVEREST_NAME } from "../lib/engine/constants";
 
 function Fact({ label, children }: { label: string; children: React.ReactNode }) {
@@ -16,12 +12,13 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
 
 export function PeakFactBox({
   name,
+  facts,
   mapElevationM,
 }: {
   name: string;
+  facts: PeakFactInfo | undefined;
   mapElevationM: number | null;
 }) {
-  const facts = PEAK_FACTS[name];
   if (!facts) return null;
 
   const isEverest = name === EVEREST_NAME;
@@ -61,15 +58,10 @@ export function PeakFactBox({
       </dl>
       <p className="text-[11px] text-muted">
         Facts from{" "}
-        <a
-          href={EIGHT_THOUSANDER_SOURCE.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline"
-        >
-          {EIGHT_THOUSANDER_SOURCE.name}
+        <a href={facts.source.url} target="_blank" rel="noopener noreferrer" className="underline">
+          {facts.source.name}
         </a>
-        , checked {EIGHT_THOUSANDER_SOURCE.checkedOn}.
+        , checked {facts.source.verifiedAt}.
       </p>
     </section>
   );
