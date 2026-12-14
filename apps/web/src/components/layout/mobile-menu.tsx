@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
+import { CurrencySwitcher } from "./currency-switcher";
 import { ACCOUNT_ITEM, NAV_ITEMS, isNavItemActive } from "./nav-items";
 
 const MENU_ID = "mobile-menu";
@@ -56,6 +57,7 @@ export function MobileMenu() {
               </li>
             ))}
           </ul>
+          <CurrencySwitcher className="px-7 pb-4" />
         </nav>
       )}
     </div>

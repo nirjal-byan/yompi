@@ -10,21 +10,24 @@ export function formatRoute({ startPlace, endPlace }: TrekSummary): string | nul
   return places.length ? places.join(" → ") : null;
 }
 
-export function formatNpr(amount: number): string {
-  return `NPR ${amount.toLocaleString("en-US")}`;
-}
-
 export function formatMetres(metres: number): string {
   return `${metres.toLocaleString("en-US")} m`;
 }
 
-export function formatEstimate(
-  trek: Pick<TrekSummary, "estimatedCostNpr" | "costBasis">,
-): string | null {
-  if (!trek.estimatedCostNpr) return null;
-  const amount = `${formatNpr(trek.estimatedCostNpr)} / person`;
+export interface EstimateParts {
+  prefix: string;
+  amountNpr: number;
+}
 
-  return trek.costBasis === "PERMITS_ONLY" ? `Permits ${amount}` : `From ${amount}`;
+export function estimateParts(
+  trek: Pick<TrekSummary, "estimatedCostNpr" | "costBasis">,
+): EstimateParts | null {
+  if (!trek.estimatedCostNpr) return null;
+
+  return {
+    prefix: trek.costBasis === "PERMITS_ONLY" ? "Permits" : "From",
+    amountNpr: trek.estimatedCostNpr,
+  };
 }
 
 export const ESTIMATE_LABEL: Record<CostBasis, string> = {

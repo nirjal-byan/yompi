@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { TrekSummary } from "@yompi/shared";
 import { ButtonLink } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { formatDays, formatEstimate, formatMetres, formatRoute } from "../lib/format";
+import { estimateParts, formatDays, formatMetres, formatRoute } from "../lib/format";
+import { TrekEstimate } from "./trek-estimate";
 import type { TrekImage } from "../lib/trek-image";
 import { TrekPhoto } from "./trek-photo";
 
@@ -16,7 +17,7 @@ interface TrekCardProps {
 
 export function TrekCard({ trek, image, comparing, compareFull, onToggleCompare }: TrekCardProps) {
   const route = formatRoute(trek);
-  const estimate = formatEstimate(trek);
+  const estimate = estimateParts(trek);
   const facts = [formatDays(trek), trek.highestPointM && formatMetres(trek.highestPointM)];
 
   return (
@@ -54,7 +55,9 @@ export function TrekCard({ trek, image, comparing, compareFull, onToggleCompare 
         <p className="text-sm text-muted">{facts.filter(Boolean).join(" · ")}</p>
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-4">
-          <p className="text-sm font-semibold">{estimate}</p>
+          <p className="text-sm font-semibold">
+            {estimate && <TrekEstimate estimate={estimate} />}
+          </p>
           <ButtonLink
             href={`/treks/${trek.slug}`}
             variant="dark"

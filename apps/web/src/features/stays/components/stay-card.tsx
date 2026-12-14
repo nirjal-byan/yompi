@@ -1,6 +1,7 @@
 import type { StayInfo } from "@yompi/shared";
 import { SourceNote } from "@/features/treks/components/source-note";
-import { formatMetres, formatNpr } from "@/features/treks/lib/format";
+import { Money } from "@/components/shared/money";
+import { formatMetres } from "@/features/treks/lib/format";
 import { TIER_LABEL } from "@/features/treks/lib/tiers";
 
 export function StayCard({ stay }: { stay: StayInfo }) {
@@ -17,7 +18,9 @@ export function StayCard({ stay }: { stay: StayInfo }) {
       {stay.notes && <p className="line-clamp-3 text-sm text-muted">{stay.notes}</p>}
       <div className="mt-auto flex flex-col gap-1 pt-3">
         {stay.pricePerNightNpr !== null && (
-          <p className="text-sm font-semibold">{formatNpr(stay.pricePerNightNpr)} / night</p>
+          <p className="text-sm font-semibold">
+            <Money amountNpr={stay.pricePerNightNpr} /> / night
+          </p>
         )}
         <SourceNote source={stay.source} />
       </div>

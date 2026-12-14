@@ -1,6 +1,6 @@
 import type { CostInfo } from "@yompi/shared";
 import { COST_UNIT_LABEL } from "@/features/map/constants";
-import { formatNpr } from "../lib/format";
+import { Money } from "@/components/shared/money";
 import { SourceNote } from "./source-note";
 
 export function CostList({ costs }: { costs: CostInfo[] }) {
@@ -11,7 +11,7 @@ export function CostList({ costs }: { costs: CostInfo[] }) {
           <p className="text-sm">
             <span className="font-medium">{cost.label}</span>{" "}
             <span className="font-semibold">
-              {formatNpr(cost.amountNpr)}{" "}
+              <Money amountNpr={cost.amountNpr} />{" "}
               <span className="font-normal text-muted">{COST_UNIT_LABEL[cost.unit]}</span>
             </span>
             {!cost.specific && <span className="ml-1 text-[11px] text-muted">(general rate)</span>}

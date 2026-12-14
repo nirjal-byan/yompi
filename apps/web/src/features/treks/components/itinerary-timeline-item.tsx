@@ -1,6 +1,7 @@
 import type { ItineraryStay } from "@yompi/shared";
 import { cn } from "@/lib/cn";
-import { formatMetres, formatNpr } from "../lib/format";
+import { Money } from "@/components/shared/money";
+import { formatMetres } from "../lib/format";
 import type { JourneyStep } from "../lib/journey";
 import { TIER_LABEL } from "../lib/tiers";
 import { SourceNote } from "./source-note";
@@ -26,10 +27,26 @@ function StayDetails({
 }) {
   const details = [
     tier && TIER_LABEL[tier],
-    pricePerNightNpr && `${formatNpr(pricePerNightNpr)} / night`,
+    pricePerNightNpr && (
+      <>
+        <Money amountNpr={pricePerNightNpr} /> / night
+      </>
+    ),
   ].filter(Boolean);
+  if (details.length === 0) return null;
 
-  return details.length > 0 ? <span className="text-muted">({details.join(", ")})</span> : null;
+  return (
+    <span className="text-muted">
+      (
+      {details.map((detail, index) => (
+        <span key={index}>
+          {index > 0 && ", "}
+          {detail}
+        </span>
+      ))}
+      )
+    </span>
+  );
 }
 
 function Details({ step }: { step: JourneyStep }) {

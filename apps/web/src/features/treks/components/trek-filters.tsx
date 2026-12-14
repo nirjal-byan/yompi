@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { FILTER_STEPS, type TrekBounds, type TrekFilters } from "../lib/filter-treks";
-import { formatMetres, formatNpr } from "../lib/format";
+import { useCurrency } from "@/components/shared/currency-provider";
+import { formatMetres } from "../lib/format";
 
 interface TrekFiltersProps {
   bounds: TrekBounds;
@@ -56,6 +57,7 @@ function RangeField({ label, value, max, step, display, onChange }: RangeProps) 
 
 export function TrekFilters(props: TrekFiltersProps) {
   const { bounds, filters, resultCount } = props;
+  const { format } = useCurrency();
   const [expanded, setExpanded] = useState(false);
 
   return (
@@ -117,7 +119,7 @@ export function TrekFilters(props: TrekFiltersProps) {
               value={filters.maxCostNpr}
               max={bounds.maxCostNpr}
               step={FILTER_STEPS.cost}
-              display={formatNpr(filters.maxCostNpr)}
+              display={format(filters.maxCostNpr)}
               onChange={props.onMaxCost}
             />
           </FilterGroup>

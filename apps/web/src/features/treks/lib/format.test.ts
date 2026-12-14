@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDays, formatEstimate, formatNpr, formatRoute } from "./format";
+import { estimateParts, formatDays, formatRoute } from "./format";
 
 describe("formatDays", () => {
   it("shows a single figure or a range", () => {
@@ -30,17 +30,21 @@ describe("formatRoute", () => {
   });
 });
 
-describe("formatEstimate", () => {
+describe("estimateParts", () => {
   it("says permits only until daily costs are part of the estimate", () => {
-    expect(formatEstimate({ estimatedCostNpr: 3000, costBasis: "PERMITS_ONLY" })).toBe(
-      `Permits ${formatNpr(3000)} / person`,
-    );
-    expect(formatEstimate({ estimatedCostNpr: 9000, costBasis: "PERMITS_AND_DAILY_COSTS" })).toBe(
-      `From ${formatNpr(9000)} / person`,
+    expect(estimateParts({ estimatedCostNpr: 3000, costBasis: "PERMITS_ONLY" })).toEqual({
+      prefix: "Permits",
+      amountNpr: 3000,
+    });
+    expect(estimateParts({ estimatedCostNpr: 9000, costBasis: "PERMITS_AND_DAILY_COSTS" })).toEqual(
+      {
+        prefix: "From",
+        amountNpr: 9000,
+      },
     );
   });
 
   it("returns nothing without an estimate", () => {
-    expect(formatEstimate({ estimatedCostNpr: null, costBasis: null })).toBeNull();
+    expect(estimateParts({ estimatedCostNpr: null, costBasis: null })).toBeNull();
   });
 });

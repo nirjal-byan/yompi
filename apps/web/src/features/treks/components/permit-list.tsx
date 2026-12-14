@@ -1,6 +1,6 @@
 import type { PermitInfo } from "@yompi/shared";
 import { PERMIT_UNIT_LABEL } from "@/features/map/constants";
-import { formatNpr } from "../lib/format";
+import { Money } from "@/components/shared/money";
 import { SourceNote } from "./source-note";
 
 export function PermitList({ permits }: { permits: PermitInfo[] }) {
@@ -11,7 +11,7 @@ export function PermitList({ permits }: { permits: PermitInfo[] }) {
           <p className="text-sm">
             <span className="font-medium">{permit.name}</span>{" "}
             <span className="font-semibold">
-              {formatNpr(permit.amountNpr)}{" "}
+              <Money amountNpr={permit.amountNpr} />{" "}
               <span className="font-normal text-muted">{PERMIT_UNIT_LABEL[permit.unit]}</span>
             </span>
           </p>

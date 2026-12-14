@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Brand } from "./brand";
+import { CurrencySwitcher } from "./currency-switcher";
 import { MobileMenu } from "./mobile-menu";
 import { ACCOUNT_ITEM } from "./nav-items";
 import { NavLinks } from "./nav-links";
@@ -16,7 +17,7 @@ export function Navbar() {
           <NavLinks />
         </Suspense>
         <div className="flex items-center gap-2 sm:gap-5">
-          <span className="hidden text-xs text-muted lg:inline">NPR ▾</span>
+          <CurrencySwitcher className="hidden lg:flex" />
           <Link href={ACCOUNT_ITEM.href} className="hidden text-sm font-medium lg:inline">
             {ACCOUNT_ITEM.label}
           </Link>

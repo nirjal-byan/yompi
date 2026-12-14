@@ -5,7 +5,7 @@ import type { AccommodationTier, TrekInfo } from "@yompi/shared";
 import { Field, Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { calculateBudget, type BudgetInput } from "../lib/budget";
-import { formatNpr } from "../lib/format";
+import { Money } from "@/components/shared/money";
 import { TIER_LABEL } from "../lib/tiers";
 
 const MAX_GROUP_SIZE = 30;
@@ -98,15 +98,19 @@ export function BudgetCalculator({ trek }: { trek: TrekInfo }) {
             <li key={line.label} className="flex justify-between gap-3">
               <span className="text-muted">{line.label}</span>
               <span className="font-medium">
-                {line.amountNpr === null ? "no sourced rate" : formatNpr(line.amountNpr)}
+                {line.amountNpr === null ? "no sourced rate" : <Money amountNpr={line.amountNpr} />}
               </span>
             </li>
           ))}
         </ul>
         <div className="border-t border-border-soft pt-3" aria-live="polite">
           <p className="text-xs font-medium text-muted">Estimated total</p>
-          <p className="font-display text-3xl font-semibold">{formatNpr(budget.totalNpr)}</p>
-          <p className="text-sm text-muted">{formatNpr(budget.perPersonNpr)} per person</p>
+          <p className="font-display text-3xl font-semibold">
+            <Money amountNpr={budget.totalNpr} />
+          </p>
+          <p className="text-sm text-muted">
+            <Money amountNpr={budget.perPersonNpr} /> per person
+          </p>
         </div>
         {budget.missing.length > 0 && (
           <p className="text-[11px] text-muted">

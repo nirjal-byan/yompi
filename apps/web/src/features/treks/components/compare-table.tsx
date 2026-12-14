@@ -1,6 +1,8 @@
 import Link from "next/link";
 import type { TrekInfo, TrekSummary } from "@yompi/shared";
-import { formatDays, formatEstimate, formatMetres, formatNpr, formatRoute } from "../lib/format";
+import { Money } from "@/components/shared/money";
+import { estimateParts, formatDays, formatMetres, formatRoute } from "../lib/format";
+import { TrekEstimate } from "./trek-estimate";
 import { DifficultyStars } from "./difficulty-panel";
 
 export interface ComparedTrek {
@@ -26,7 +28,11 @@ const ROWS: CompareRow[] = [
   { label: "Route", render: ({ summary }) => formatRoute(summary) ?? MISSING_VALUE },
   {
     label: "Estimated cost",
-    render: ({ summary }) => formatEstimate(summary) ?? MISSING_VALUE,
+    render: ({ summary }) => {
+      const estimate = estimateParts(summary);
+
+      return estimate ? <TrekEstimate estimate={estimate} /> : MISSING_VALUE;
+    },
   },
   {
     label: "Difficulty",
@@ -47,7 +53,10 @@ const ROWS: CompareRow[] = [
         <ul className="flex flex-col gap-1">
           {info.permits.map((permit) => (
             <li key={permit.name}>
-              {permit.name}: <span className="font-semibold">{formatNpr(permit.amountNpr)}</span>
+              {permit.name}:{" "}
+              <span className="font-semibold">
+                <Money amountNpr={permit.amountNpr} />
+              </span>
             </li>
           ))}
         </ul>
