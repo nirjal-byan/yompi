@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { TrekInfo } from "./trek-data.js";
+import type { TrekInfo } from "./trek-data/index.js";
 
 export const GeoFeatureKindSchema = z.enum([
   "COUNTRY_BOUNDARY",
