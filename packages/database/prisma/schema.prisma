@@ -126,6 +126,8 @@ model User {
 model LoginToken {
   id        String    @id @default(uuid())
   tokenHash String    @unique
+  codeHash  String?
+  attempts  Int       @default(0)
   email     String
   name      String?
   expiresAt DateTime
