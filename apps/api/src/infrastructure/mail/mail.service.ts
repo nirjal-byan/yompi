@@ -20,21 +20,24 @@ export class MailService {
     this.from = config.get<string>("MAIL_FROM") ?? "YOMPI <no-reply@yompi.local>";
   }
 
-  async sendLoginLink(to: string, name: string, link: string): Promise<void> {
-    const subject = "Your YOMPI sign-in link";
+  async sendLoginEmail(to: string, name: string, link: string, code: string): Promise<void> {
+    const subject = `${code} is your YOMPI sign-in code`;
     const text =
-      `Hi ${name},\n\nUse this link to sign in to YOMPI:\n${link}\n\n` +
-      `It expires in ${LOGIN_LINK_TTL_MINUTES} minutes and works once. ` +
-      `If you did not ask for it, you can ignore this email.`;
+      `Hi ${name},\n\nYour YOMPI sign-in code is: ${code}\n\n` +
+      `Or use this link to sign in:\n${link}\n\n` +
+      `The code and the link expire in ${LOGIN_LINK_TTL_MINUTES} minutes and work once. ` +
+      `If you did not ask for them, you can ignore this email.`;
     const html = `
-<div style="font-family:Arial,sans-serif;background:#faf6ee;padding:32px;color:#3b2a26">
-  <div style="max-width:480px;margin:auto;background:#fffdf8;border:1px solid #3b2a26;padding:32px">
+<div style="font-family:Arial,sans-serif;background:#f4f4f2;padding:32px;color:#1b1b1b">
+  <div style="max-width:480px;margin:auto;background:#ffffff;border:1px solid #e6e8ea;border-radius:16px;padding:32px">
     <h1 style="margin:0 0 12px;font-size:22px">Your adventure is waiting</h1>
-    <p>Hi ${escapeHtml(name)}, tap the button to sign in to YOMPI.</p>
-    <p style="margin:28px 0">
-      <a href="${link}" style="background:#ffb43e;color:#3b2a26;border:1px solid #3b2a26;padding:12px 20px;text-decoration:none;font-weight:bold">Sign in to YOMPI</a>
+    <p>Hi ${escapeHtml(name)}, enter this code on YOMPI to sign in:</p>
+    <p style="margin:20px 0;font-size:34px;font-weight:bold;letter-spacing:8px">${escapeHtml(code)}</p>
+    <p>Or just tap the button:</p>
+    <p style="margin:20px 0">
+      <a href="${link}" style="background:#1b1b1b;color:#ffffff;border-radius:999px;padding:12px 22px;text-decoration:none;font-weight:bold">Sign in to YOMPI</a>
     </p>
-    <p style="font-size:13px;color:#6b625a">This link expires in ${LOGIN_LINK_TTL_MINUTES} minutes and works once. If you did not ask for it, you can ignore this email.</p>
+    <p style="font-size:13px;color:#5b5f63">The code and the link expire in ${LOGIN_LINK_TTL_MINUTES} minutes and work once. If you did not ask for them, you can ignore this email.</p>
   </div>
 </div>`;
 
