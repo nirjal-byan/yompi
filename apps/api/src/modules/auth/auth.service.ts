@@ -1,7 +1,13 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomInt } from "node:crypto";
 import { Injectable, Logger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
-import { type AuthUser, LOGIN_LINK_TTL_MINUTES, type RequestLinkInput } from "@yompi/shared";
+import {
+  type AuthUser,
+  LOGIN_CODE_LENGTH,
+  LOGIN_LINK_TTL_MINUTES,
+  type RequestLinkInput,
+  type VerifyCodeInput,
+} from "@yompi/shared";
 import { PrismaService } from "../../infrastructure/database/prisma.service.js";
 import { MailService } from "../../infrastructure/mail/mail.service.js";
 import { isAdminEmail, parseAdminEmails } from "./admin-emails.js";
@@ -10,9 +16,24 @@ export const SESSION_COOKIE = "yompi_session";
 export const SESSION_TTL_DAYS = 30;
 
 const MAX_LINKS_PER_WINDOW = 3;
+const MAX_CODE_ATTEMPTS = 5;
 
 const sha256 = (value: string) => createHash("sha256").update(value).digest("hex");
 const newToken = () => randomBytes(32).toString("base64url");
+const newCode = () =>
+  String(randomInt(0, 10 ** LOGIN_CODE_LENGTH)).padStart(LOGIN_CODE_LENGTH, "0");
+const hashCode = (email: string, code: string) => sha256(`${email}:${code}`);
+
+interface SignedIn {
+  sessionToken: string;
+  user: AuthUser;
+}
+
+interface LoginTokenRow {
+  id: string;
+  email: string;
+  name: string | null;
+}
 
 @Injectable()
 export class AuthService {
@@ -40,9 +61,11 @@ export class AuthService {
 
     const name = user?.name ?? (input.mode === "signup" ? input.name : undefined);
     const token = newToken();
+    const code = newCode();
     await db.loginToken.create({
       data: {
         tokenHash: sha256(token),
+        codeHash: hashCode(input.email, code),
         email: input.email,
         name,
         expiresAt: new Date(Date.now() + LOGIN_LINK_TTL_MINUTES * 60_000),
@@ -51,14 +74,36 @@ export class AuthService {
 
     const apiUrl = this.config.get<string>("API_PUBLIC_URL") ?? "http://localhost:3001";
     const link = `${apiUrl}/auth/verify?token=${encodeURIComponent(token)}`;
-    await this.mail.sendLoginLink(input.email, name ?? input.email, link);
+    await this.mail.sendLoginEmail(input.email, name ?? input.email, link, code);
   }
 
-  async verifyLink(token: string): Promise<{ sessionToken: string; user: AuthUser } | null> {
-    const db = this.prisma.client;
-    const row = await db.loginToken.findUnique({ where: { tokenHash: sha256(token) } });
+  async verifyLink(token: string): Promise<SignedIn | null> {
+    const row = await this.prisma.client.loginToken.findUnique({
+      where: { tokenHash: sha256(token) },
+    });
     if (!row || row.usedAt || row.expiresAt < new Date()) return null;
 
+    return this.consumeAndSignIn(row);
+  }
+
+  async verifyCode({ email, code }: VerifyCodeInput): Promise<SignedIn | null> {
+    const db = this.prisma.client;
+    const row = await db.loginToken.findFirst({
+      where: { email, usedAt: null, expiresAt: { gt: new Date() }, codeHash: { not: null } },
+      orderBy: { createdAt: "desc" },
+    });
+    if (!row || row.attempts >= MAX_CODE_ATTEMPTS) return null;
+
+    if (row.codeHash !== hashCode(email, code)) {
+      await db.loginToken.update({ where: { id: row.id }, data: { attempts: { increment: 1 } } });
+      return null;
+    }
+
+    return this.consumeAndSignIn(row);
+  }
+
+  private async consumeAndSignIn(row: LoginTokenRow): Promise<SignedIn | null> {
+    const db = this.prisma.client;
     const claimed = await db.loginToken.updateMany({
       where: { id: row.id, usedAt: null },
       data: { usedAt: new Date() },

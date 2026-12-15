@@ -12,10 +12,12 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { Request, Response } from "express";
-import { type AuthUser, RequestLinkSchema } from "@yompi/shared";
+import { type AuthUser, RequestLinkSchema, VerifyCodeSchema } from "@yompi/shared";
 import { CurrentUser } from "../../common/decorators/current-user.decorator.js";
 import { SessionGuard } from "../../common/guards/session.guard.js";
 import { AuthService, SESSION_COOKIE, SESSION_TTL_DAYS } from "./auth.service.js";
+
+const INVALID_CODE_MESSAGE = "That code is wrong or has expired. Request a new one.";
 
 @Controller("auth")
 export class AuthController {
@@ -41,14 +43,32 @@ export class AuthController {
     const result = token ? await this.auth.verifyLink(token) : null;
     if (!result) return res.redirect(`${webUrl}/join?error=invalid-link`);
 
-    res.cookie(SESSION_COOKIE, result.sessionToken, {
+    this.setSessionCookie(res, result.sessionToken);
+    return res.redirect(`${webUrl}/adventures`);
+  }
+
+  @Post("verify-code")
+  @HttpCode(200)
+  async verifyCode(@Body() body: unknown, @Res({ passthrough: true }) res: Response) {
+    const parsed = VerifyCodeSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new BadRequestException(parsed.error.issues.map((issue) => issue.message));
+    }
+    const result = await this.auth.verifyCode(parsed.data);
+    if (!result) throw new BadRequestException(INVALID_CODE_MESSAGE);
+
+    this.setSessionCookie(res, result.sessionToken);
+    return result.user;
+  }
+
+  private setSessionCookie(res: Response, sessionToken: string) {
+    res.cookie(SESSION_COOKIE, sessionToken, {
       httpOnly: true,
       sameSite: "lax",
       secure: this.config.get<string>("NODE_ENV") === "production",
       maxAge: SESSION_TTL_DAYS * 86_400_000,
       path: "/",
     });
-    return res.redirect(`${webUrl}/adventures`);
   }
 
   @Get("me")
