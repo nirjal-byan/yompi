@@ -113,9 +113,24 @@ Apply the migrations to a fresh database:
 pnpm db:migrate
 ```
 
-## Email in development (sign-in links)
+## Sign-in emails (SMTP)
 
-`docker compose up -d` also starts **Mailpit**, a local mail catcher. Sign-in emails are never delivered to real inboxes in development. Open http://localhost:8025 to read them. To use a real SMTP server, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM` in `.env`. Also set `WEB_URL` and `API_PUBLIC_URL` to your real URLs, because the link in the email points at the API.
+Signing in sends an email with a 6-digit verification code and a sign-in link. The person can type the code on the sign-in page or tap the link. Both expire after 15 minutes and work once, and a code allows 5 wrong tries.
+
+In development, `docker compose up -d` starts **Mailpit**, a local mail catcher, so nothing reaches a real inbox. Open http://localhost:8025 to read the emails.
+
+To deliver to real inboxes with Gmail, turn on 2-Step Verification for the account, create an App Password at https://myaccount.google.com/apppasswords, then set these in `.env` and restart the API:
+
+```
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=you@gmail.com
+SMTP_PASSWORD=your-16-character-app-password
+MAIL_FROM=YOMPI <you@gmail.com>
+```
+
+Any other SMTP provider works the same way. Also set `WEB_URL` and `API_PUBLIC_URL` to your real URLs, because the link in the email points at the API. Gmail limits how many emails a normal account can send per day, so use a transactional provider for real traffic.
 
 ## Load the map data (once)
 
