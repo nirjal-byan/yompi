@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const LOGIN_LINK_TTL_MINUTES = 15;
+export const LOGIN_CODE_LENGTH = 6;
 
 const EmailSchema = z.string().trim().toLowerCase().email().max(254);
 
@@ -13,6 +14,15 @@ export const RequestLinkSchema = z.discriminatedUnion("mode", [
   }),
 ]);
 export type RequestLinkInput = z.infer<typeof RequestLinkSchema>;
+
+export const VerifyCodeSchema = z.object({
+  email: EmailSchema,
+  code: z
+    .string()
+    .trim()
+    .regex(new RegExp(`^\\d{${LOGIN_CODE_LENGTH}}$`), `Enter the ${LOGIN_CODE_LENGTH}-digit code`),
+});
+export type VerifyCodeInput = z.infer<typeof VerifyCodeSchema>;
 
 export interface AuthUser {
   id: string;
