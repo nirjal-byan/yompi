@@ -7,6 +7,7 @@ import { LOGIN_LINK_TTL_MINUTES } from "@yompi/shared";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { cn } from "@/lib/cn";
+import { CodeEntry } from "./code-entry";
 import { requestLoginLink } from "@/services/auth/auth";
 
 type Mode = "signup" | "login";
@@ -36,27 +37,7 @@ export function JoinForm() {
     else setSentTo(email.trim().toLowerCase());
   }
 
-  if (sentTo) {
-    return (
-      <div
-        className="flex flex-col gap-4 border border-border bg-surface p-6 rounded-xl"
-        role="status"
-      >
-        <h2 className="font-display text-2xl">Check your email</h2>
-        <p className="text-sm text-muted">
-          If <strong className="text-foreground">{sentTo}</strong> can sign in, a link is on its
-          way. It expires in {LOGIN_LINK_TTL_MINUTES} minutes and works once.
-        </p>
-        <button
-          type="button"
-          onClick={() => setSentTo(null)}
-          className="self-start text-sm text-accent underline"
-        >
-          Use a different email
-        </button>
-      </div>
-    );
-  }
+  if (sentTo) return <CodeEntry email={sentTo} onChangeEmail={() => setSentTo(null)} />;
 
   const tab = (value: Mode, label: string) => (
     <button
@@ -121,11 +102,7 @@ export function JoinForm() {
         </Field>
 
         <Button type="submit" disabled={sending}>
-          {sending
-            ? "Sending…"
-            : mode === "signup"
-              ? "Send me a sign-up link →"
-              : "Send me a login link →"}
+          {sending ? "Sending…" : "Email me a code and link →"}
         </Button>
       </form>
 
@@ -135,7 +112,7 @@ export function JoinForm() {
         </p>
       ) : (
         <p className="min-h-9 text-xs text-muted">
-          No password to remember. Your link will expire in {LOGIN_LINK_TTL_MINUTES} minutes. By
+          No password to remember. Your code and link expire in {LOGIN_LINK_TTL_MINUTES} minutes. By
           continuing, you agree to the Terms and Privacy Policy.
         </p>
       )}
