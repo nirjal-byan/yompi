@@ -14,7 +14,7 @@ export function QuickLinks() {
         <Link
           key={href}
           href={href}
-          className="group flex flex-col gap-1 rounded-2xl border border-border-soft p-5 transition hover:-translate-y-0.5 hover:border-foreground hover:shadow-md motion-reduce:transition-none"
+          className="group flex flex-col gap-1 rounded-2xl border border-border-soft px-4 py-3 transition hover:-translate-y-0.5 hover:border-foreground hover:shadow-md motion-reduce:transition-none"
         >
           <span className="flex items-center justify-between font-semibold">
             {title}

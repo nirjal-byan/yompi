@@ -8,6 +8,12 @@ export interface SavedStats {
 }
 
 const STARTER_COUNT = 3;
+const POPULAR_SLUGS = [
+  "everest-base-camp",
+  "annapurna-base-camp",
+  "annapurna-circuit",
+  "langtang-valley",
+];
 
 const largest = (values: number[]) => (values.length > 0 ? Math.max(...values) : null);
 
@@ -29,4 +35,8 @@ export function starterTreks(treks: TrekSummary[], saved: TrekSummary[]): TrekSu
     .filter((trek) => !savedSlugs.has(trek.slug))
     .sort((a, b) => a.maxDays - b.maxDays || a.name.localeCompare(b.name))
     .slice(0, STARTER_COUNT);
+}
+
+export function popularTreks(treks: TrekSummary[]): TrekSummary[] {
+  return POPULAR_SLUGS.flatMap((slug) => treks.filter((trek) => trek.slug === slug));
 }

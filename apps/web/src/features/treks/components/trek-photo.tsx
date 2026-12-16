@@ -20,7 +20,7 @@ function CreditLink({ href, children }: { href: string | null; children: React.R
   );
 }
 
-function Credit({ credit }: { credit: NonNullable<TrekImage["credit"]> }) {
+export function PhotoCredit({ credit }: { credit: NonNullable<TrekImage["credit"]> }) {
   const fromCommons = credit.sourceUrl?.includes("commons.wikimedia.org");
 
   return (
@@ -55,7 +55,7 @@ export function TrekPhoto({ image, alt, caption, className, priority = false }: 
       )}
       {(image?.credit || caption) && (
         <figcaption className="absolute right-0 bottom-0 left-0 line-clamp-2 bg-gradient-to-t from-black/70 to-transparent px-3 pt-6 pb-2 text-[10px] leading-tight text-white">
-          {image?.credit ? <Credit credit={image.credit} /> : caption}
+          {image?.credit ? <PhotoCredit credit={image.credit} /> : caption}
         </figcaption>
       )}
     </figure>

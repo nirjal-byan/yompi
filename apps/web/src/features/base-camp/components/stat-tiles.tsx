@@ -23,10 +23,10 @@ export function StatTiles({ stats }: { stats: SavedStats }) {
       {tiles.map(({ label, value }) => (
         <div
           key={label}
-          className="flex flex-col-reverse justify-end gap-1 rounded-2xl border border-border-soft p-5"
+          className="flex flex-col-reverse justify-end gap-1 rounded-2xl border border-border-soft px-4 py-3"
         >
           <dt className="text-xs font-medium text-muted">{label}</dt>
-          <dd className="text-2xl font-bold tracking-tight">{value}</dd>
+          <dd className="text-xl font-bold tracking-tight">{value}</dd>
         </div>
       ))}
     </dl>

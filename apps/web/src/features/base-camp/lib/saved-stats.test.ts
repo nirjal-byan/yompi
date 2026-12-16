@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TrekSummary } from "@yompi/shared";
-import { savedStats, starterTreks } from "./saved-stats";
+import { popularTreks, savedStats, starterTreks } from "./saved-stats";
 
 const trek = (slug: string, maxDays: number, estimatedCostNpr: number | null = null) =>
   ({
@@ -36,5 +36,16 @@ describe("starterTreks", () => {
     const all = [trek("long", 20), trek("short", 5), trek("mid", 9), trek("saved", 3)];
 
     expect(starterTreks(all, [all[3]]).map(({ slug }) => slug)).toEqual(["short", "mid", "long"]);
+  });
+});
+
+describe("popularTreks", () => {
+  it("keeps the curated order and skips treks that do not exist", () => {
+    const all = [trek("annapurna-circuit", 15), trek("everest-base-camp", 12), trek("other", 5)];
+
+    expect(popularTreks(all).map(({ slug }) => slug)).toEqual([
+      "everest-base-camp",
+      "annapurna-circuit",
+    ]);
   });
 });

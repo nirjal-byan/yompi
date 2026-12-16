@@ -11,7 +11,7 @@ export interface TrekTile {
 
 export function TrekTiles({ tiles }: { tiles: TrekTile[] }) {
   return (
-    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {tiles.map(({ trek, image }) => (
         <li
           key={trek.slug}
@@ -20,16 +20,16 @@ export function TrekTiles({ tiles }: { tiles: TrekTile[] }) {
           <TrekPhoto
             image={image}
             alt={`${trek.name} landscape`}
-            className="aspect-[16/9] min-h-0 rounded-none border-0"
+            className="aspect-[4/3] min-h-0 rounded-none border-0"
           />
-          <div className="flex flex-col gap-1 p-4">
+          <div className="flex flex-col gap-0.5 p-3">
             <p className="text-xs font-semibold text-accent">{trek.region}</p>
-            <h3 className="font-semibold">
+            <h3 className="truncate text-sm font-semibold">
               <Link href={`/treks/${trek.slug}`} className="after:absolute after:inset-0">
                 {trek.name}
               </Link>
             </h3>
-            <p className="text-sm text-muted">
+            <p className="text-xs text-muted">
               {formatDays(trek)}
               {trek.highestPointM ? ` · ${formatMetres(trek.highestPointM)}` : ""}
             </p>
