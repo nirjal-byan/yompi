@@ -24,7 +24,7 @@ YOMPI is a full-stack monorepo: Next.js, NestJS, PostgreSQL with PostGIS, and Pi
 - **Pick a trek:** browse photo cards, filter by region, price and altitude, open any trek straight from its card and compare up to three side by side.
 - **Plan it:** a day-by-day itinerary starting from Kathmandu or Pokhara, where you sleep each night, permits, difficulty and a group budget calculator.
 - **Check before you go:** stays and trail condition reports.
-- **Keep it:** sign in with an email link and save treks to My adventures.
+- **Keep it:** sign in with an emailed code or link and save treks to your Base Camp dashboard.
 
 ## Repository structure
 
@@ -152,7 +152,7 @@ This reads open elevation tiles for each trail, joins the OpenStreetMap ways int
 
 ## Admin panel
 
-Add and edit treks, permits, costs, itinerary days, stays and trail conditions at **/admin**, and upload a photo with its credit from a trek's edit page. Only the emails listed in `ADMIN_EMAILS` in `.env` can use it. Sign in with the normal email link (in development, open the link from Mailpit at http://localhost:8025), then use "Open the admin panel" on your adventures page. Every figure needs a source link and the date you checked it, and the server enforces that.
+Add and edit treks, permits, costs, itinerary days, stays and trail conditions at **/admin**, and upload a photo with its credit from a trek's edit page. Only the emails listed in `ADMIN_EMAILS` in `.env` can use it. Sign in with the normal email link (in development, open the link from Mailpit at http://localhost:8025), then use "Open the admin panel" on your Base Camp page. Every figure needs a source link and the date you checked it, and the server enforces that.
 
 Production note: `ADMIN_EMAILS` and a real SMTP server must be configured on the server, otherwise nobody can sign in as admin (it fails closed).
 

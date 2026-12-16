@@ -5,7 +5,7 @@ export const NAV_ITEMS = [
   { href: "/conditions", label: "Trail conditions" },
 ];
 
-export const ACCOUNT_ITEM = { href: "/adventures", label: "My adventures" };
+export const ACCOUNT_ITEM = { href: "/adventures", label: "Base Camp" };
 
 export function isNavItemActive(pathname: string, href: string): boolean {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
