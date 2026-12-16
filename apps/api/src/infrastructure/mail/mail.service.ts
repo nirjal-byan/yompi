@@ -4,7 +4,13 @@ import { ConfigService } from "@nestjs/config";
 import nodemailer, { type Transporter } from "nodemailer";
 import { LOGO_CONTENT_ID, buildLoginEmail } from "./login-email.js";
 
-const LOGO_PATH = fileURLToPath(new URL("../../../assets/yompi-mark.png", import.meta.url));
+const LOGO_ATTACHMENT = {
+  path: fileURLToPath(new URL("../../../assets/yompi-mark.png", import.meta.url)),
+  cid: LOGO_CONTENT_ID,
+  contentType: "image/png",
+  contentDisposition: "inline" as const,
+  filename: false as const,
+};
 
 @Injectable()
 export class MailService {
@@ -29,7 +35,7 @@ export class MailService {
         from: this.from,
         to,
         ...buildLoginEmail({ name, link, code }),
-        attachments: [{ filename: "yompi.png", path: LOGO_PATH, cid: LOGO_CONTENT_ID }],
+        attachments: [LOGO_ATTACHMENT],
       });
     } catch (error) {
       this.logger.error(`Failed to send sign-in email: ${(error as Error).message}`);
