@@ -10,7 +10,7 @@ const variants = {
 } as const;
 
 const base =
-  "inline-flex h-11 items-center justify-center gap-2 rounded-full border border-border px-5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  "pressable inline-flex h-11 items-center justify-center gap-2 rounded-full border border-border px-5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50";
 
 type Variant = keyof typeof variants;
 
