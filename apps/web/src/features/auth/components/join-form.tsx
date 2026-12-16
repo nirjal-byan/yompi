@@ -6,6 +6,7 @@ import { useState, type FormEvent } from "react";
 import { LOGIN_LINK_TTL_MINUTES } from "@yompi/shared";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/cn";
 import { CodeEntry } from "./code-entry";
 import { requestLoginLink } from "@/services/auth/auth";
@@ -102,6 +103,7 @@ export function JoinForm() {
         </Field>
 
         <Button type="submit" disabled={sending}>
+          {sending && <Spinner />}
           {sending ? "Sending…" : "Email me a code and link →"}
         </Button>
       </form>

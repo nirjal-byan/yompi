@@ -5,9 +5,10 @@ import { type FormEvent, useState } from "react";
 import { LOGIN_CODE_LENGTH, LOGIN_LINK_TTL_MINUTES } from "@yompi/shared";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { verifyLoginCode } from "@/services/auth/auth";
 
-const SIGNED_IN_PATH = "/adventures";
+const SIGNED_IN_PATH = "/adventures?welcome=1";
 
 export function CodeEntry({ email, onChangeEmail }: { email: string; onChangeEmail: () => void }) {
   const router = useRouter();
@@ -57,6 +58,7 @@ export function CodeEntry({ email, onChangeEmail }: { email: string; onChangeEma
           className="text-center text-xl tracking-[0.5em]"
         />
         <Button type="submit" disabled={checking || code.length !== LOGIN_CODE_LENGTH}>
+          {checking && <Spinner />}
           {checking ? "Checking…" : "Verify and sign in →"}
         </Button>
       </form>

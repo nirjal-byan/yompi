@@ -11,6 +11,7 @@ import { StatTiles } from "@/features/base-camp/components/stat-tiles";
 import { TrekRows } from "@/features/base-camp/components/trek-rows";
 import { TrekTiles } from "@/features/base-camp/components/trek-tiles";
 import { popularTreks, savedStats, starterTreks } from "@/features/base-camp/lib/saved-stats";
+import { WelcomeSplash } from "@/features/auth/components/welcome-splash";
 import { findTrekImage } from "@/features/treks/lib/trek-image";
 import { getCurrentUser } from "@/services/auth/session";
 import { getTrekImageCredits } from "@/services/reference/reference";
@@ -97,6 +98,9 @@ async function BaseCamp() {
 export default function BaseCampPage() {
   return (
     <main className="mx-auto w-full max-w-[1200px] flex-1 px-6 py-5">
+      <Suspense fallback={null}>
+        <WelcomeSplash />
+      </Suspense>
       <Suspense fallback={<p className="text-muted">Loading your base camp…</p>}>
         <BaseCamp />
       </Suspense>
