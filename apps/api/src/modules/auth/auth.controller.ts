@@ -44,7 +44,7 @@ export class AuthController {
     if (!result) return res.redirect(`${webUrl}/join?error=invalid-link`);
 
     this.setSessionCookie(res, result.sessionToken);
-    return res.redirect(`${webUrl}/adventures`);
+    return res.redirect(`${webUrl}/adventures?welcome=1`);
   }
 
   @Post("verify-code")
