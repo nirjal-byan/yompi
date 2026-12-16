@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { cn } from "@/lib/cn";
 import { dismissGuide, isGuideDismissed, subscribeToGuideDismissal } from "@/lib/guide-dismissal";
 import { tipsForPath } from "@/lib/mascot-tips";
+import { isTourDone, subscribeToTour } from "@/lib/tour-store";
 import { MascotSvg } from "./mascot-svg";
 import { useDragOffset } from "./use-drag-offset";
 
@@ -19,6 +20,7 @@ function isHidden(pathname: string) {
 export function MascotGuide() {
   const pathname = usePathname();
   const dismissed = useSyncExternalStore(subscribeToGuideDismissal, isGuideDismissed, () => true);
+  const tourDone = useSyncExternalStore(subscribeToTour, isTourDone, () => false);
   const containerRef = useRef<HTMLDivElement>(null);
   const drag = useDragOffset(containerRef);
   const [visitedPath, setVisitedPath] = useState(pathname);
@@ -37,7 +39,7 @@ export function MascotGuide() {
     return () => window.clearTimeout(timer);
   }, [pathname]);
 
-  if (dismissed || isHidden(pathname)) return null;
+  if (dismissed || !tourDone || isHidden(pathname)) return null;
 
   const tips = tipsForPath(pathname);
   const tip = tips[tipIndex % tips.length];

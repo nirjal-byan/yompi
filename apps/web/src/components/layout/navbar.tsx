@@ -17,8 +17,14 @@ export function Navbar() {
           <NavLinks />
         </Suspense>
         <div className="flex items-center gap-2 sm:gap-5">
-          <CurrencySwitcher className="hidden lg:flex" />
-          <Link href={ACCOUNT_ITEM.href} className="hidden text-sm font-medium lg:inline">
+          <div data-tour="currency" className="hidden lg:block">
+            <CurrencySwitcher />
+          </div>
+          <Link
+            href={ACCOUNT_ITEM.href}
+            data-tour={ACCOUNT_ITEM.href}
+            className="hidden text-sm font-medium lg:inline"
+          >
             {ACCOUNT_ITEM.label}
           </Link>
 

@@ -14,6 +14,7 @@ export function NavLinks() {
         <Link
           key={href}
           href={href}
+          data-tour={href}
           className={cn(
             "rounded-full px-4 py-2 text-sm font-medium transition-colors hover:bg-surface-muted",
             isNavItemActive(pathname, href) &&

@@ -2,6 +2,7 @@ import { type ReactNode, Suspense } from "react";
 import { Footer } from "@/components/layout/footer";
 import { Navbar } from "@/components/layout/navbar";
 import { MascotGuide } from "@/components/shared/mascot-guide";
+import { OnboardingTour } from "@/components/shared/onboarding-tour";
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
@@ -11,6 +12,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
       <Footer />
       <Suspense fallback={null}>
         <MascotGuide />
+        <OnboardingTour />
       </Suspense>
     </>
   );

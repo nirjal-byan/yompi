@@ -1,3 +1,5 @@
+import { TourReplayButton } from "./tour-replay-button";
+
 export function Footer() {
   return (
     <footer className="border-t border-border-soft bg-surface-muted">
@@ -12,6 +14,7 @@ export function Footer() {
         >
           Rates by ExchangeRate-API
         </a>
+        <TourReplayButton />
         <span className="normal-case">Help &amp; safety ↗</span>
       </div>
     </footer>
