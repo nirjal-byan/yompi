@@ -4,12 +4,19 @@ import { isSampleSource } from "@yompi/shared";
 import { SampleDataBanner } from "@/components/ui/sample-data-banner";
 import { BreadcrumbTrail } from "@/features/treks/components/breadcrumb-trail";
 import { StaysExplorer } from "@/features/stays/components/stays-explorer";
+import { findTrekImage } from "@/features/treks/lib/trek-image";
+import { getTrekImageCredits } from "@/services/reference/reference";
 import { getStays } from "@/services/stays/stays";
+import { getTrekPhotos } from "@/services/treks/treks";
 
 export const metadata: Metadata = { title: "Stays" };
 
 async function StayList() {
-  const stays = await getStays().catch(() => null);
+  const [stays, photos, credits] = await Promise.all([
+    getStays().catch(() => null),
+    getTrekPhotos().catch(() => []),
+    getTrekImageCredits().catch(() => []),
+  ]);
 
   if (!stays) return <p className="text-muted">Stays could not be loaded right now.</p>;
   if (stays.length === 0) {
@@ -28,7 +35,12 @@ async function StayList() {
           budget from them.
         </SampleDataBanner>
       )}
-      <StaysExplorer stays={stays} />
+      <StaysExplorer
+        stays={stays}
+        images={Object.fromEntries(
+          stays.map(({ trekSlug }) => [trekSlug, findTrekImage(trekSlug, photos, credits)]),
+        )}
+      />
     </>
   );
 }
