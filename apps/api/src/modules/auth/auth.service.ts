@@ -110,10 +110,19 @@ export class AuthService {
     });
     if (claimed.count === 0) return null;
 
+    return this.startSession(row.email, row.name);
+  }
+
+  async signInWithEmail(email: string, name: string): Promise<SignedIn> {
+    return this.startSession(email, name);
+  }
+
+  private async startSession(email: string, name: string | null): Promise<SignedIn> {
+    const db = this.prisma.client;
     const user = await db.user.upsert({
-      where: { email: row.email },
+      where: { email },
       update: {},
-      create: { email: row.email, name: row.name ?? row.email.split("@")[0] },
+      create: { email, name: name ?? email.split("@")[0] },
     });
 
     const sessionToken = newToken();
