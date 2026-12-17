@@ -130,7 +130,12 @@ SMTP_PASSWORD=your-16-character-app-password
 MAIL_FROM=YOMPI <you@gmail.com>
 ```
 
-Any other SMTP provider works the same way. Also set `WEB_URL` and `API_PUBLIC_URL` to your real URLs, because the link in the email points at the API. Gmail limits how many emails a normal account can send per day, so use a transactional provider for real traffic.
+Any other SMTP provider works the same way.
+
+### Continue with Google
+
+Create an OAuth client of type **Web application** in the Google Cloud Console (APIs & Services, then the OAuth consent screen and Credentials). Add `http://localhost:3001/auth/google/callback` as an authorised redirect URI (use your real API address in production) and, while the app is in Testing, add your Gmail address as a test user. Then set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` in `.env` and restart the API. Signing in with Google uses the same account as the emailed code for the same address.
+ Also set `WEB_URL` and `API_PUBLIC_URL` to your real URLs, because the link in the email points at the API. Gmail limits how many emails a normal account can send per day, so use a transactional provider for real traffic.
 
 ## Load the map data (once)
 
