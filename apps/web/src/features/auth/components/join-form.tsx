@@ -4,12 +4,20 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { LOGIN_LINK_TTL_MINUTES } from "@yompi/shared";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
 import { cn } from "@/lib/cn";
+import { API_URL } from "@/lib/config";
 import { CodeEntry } from "./code-entry";
+import { GoogleMark } from "./google-mark";
 import { requestLoginLink } from "@/services/auth/auth";
+
+const URL_ERRORS: Record<string, string> = {
+  "invalid-link": "That sign-in link has expired or was already used. Request a new one below.",
+  "google-failed": "Google sign-in didn't work. Please try again or use your email.",
+  "google-unavailable": "Google sign-in isn't set up yet. Please use your email instead.",
+};
 
 type Mode = "signup" | "login";
 
@@ -20,11 +28,7 @@ export function JoinForm() {
   const [email, setEmail] = useState("");
   const [sending, setSending] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(
-    params.get("error") === "invalid-link"
-      ? "That sign-in link has expired or was already used. Request a new one below."
-      : null,
-  );
+  const [error, setError] = useState<string | null>(URL_ERRORS[params.get("error") ?? ""] ?? null);
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -65,14 +69,10 @@ export function JoinForm() {
         {tab("login", "Log in")}
       </div>
 
-      <Button
-        variant="outline"
-        disabled
-        title="Google sign-in is coming soon"
-        className="h-[39px] border-border/60"
-      >
+      <ButtonLink href={`${API_URL}/auth/google`} variant="outline" className="h-[39px]">
+        <GoogleMark />
         Continue with Google
-      </Button>
+      </ButtonLink>
 
       <p className="text-center text-xs text-muted">or use your email</p>
 
